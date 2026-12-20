@@ -1,5 +1,7 @@
 # CallAutopsy
 
+[![CI](https://github.com/pradhanashwarya2122/CallAutopsy/actions/workflows/ci.yml/badge.svg)](https://github.com/pradhanashwarya2122/CallAutopsy/actions/workflows/ci.yml)
+
 **🔗 Live demo: [callautopsy.pages.dev](https://callautopsy.pages.dev/)**
 
 A post-call failure analyzer for voice-AI pipelines. I built this because most voice-AI pipelines fail in ways that are genuinely painful to debug. Maybe the audio was fine but the STT got it wrong. Maybe the transcript was right but the LLM hallucinated. Maybe the response was correct but the TTS clipped it. Three separate systems, three separate failure modes, and no single tool that tells you which one just cost you money.
@@ -7,6 +9,26 @@ A post-call failure analyzer for voice-AI pipelines. I built this because most v
 So I built one. It runs synthetic calls through a real STT → LLM → TTS pipeline, deliberately breaks them in seven different ways, and generates a human-readable postmortem for every failure, complete with the actual dollar cost, the classifier's guess, and the ground-truth label side by side. Every accuracy number I quote is measured against injected faults, not estimated.
 
 The whole thing is styled like a clinical case file. Failed calls have a "cause of death." Reports read like autopsy notes. That's intentional, I wanted the UI to actually match what the tool does.
+
+## Try it in 2 minutes
+
+1. Open **[callautopsy.pages.dev/app](https://callautopsy.pages.dev/app)**. You get a private workspace automatically, no sign-up.
+2. Pick a demo recording (or record / upload your own, up to 30 s) and press **Analyze this call**.
+3. Read the verdict: which step broke (speech-to-text, the AI reply, or text-to-speech), the evidence, and the time and cost of each step.
+4. Turn on **Simulate a failure**, pick one (for example "Garbled audio"), and analyze again to see how that failure is diagnosed.
+5. Open **A/B** to run the same call on two setups (Deepgram vs Whisper, gpt-4o-mini vs gpt-4o) and get a verdict on which is better.
+6. Open **Analyze** to see how accurate the diagnosis is overall, and **Ops** to set an alert threshold or knock the primary speech provider offline and watch the fallback take over.
+
+Each workspace gets 25 analyses per day.
+
+## Design decisions
+
+- **A queue between the request and the pipeline (BullMQ on Redis).** An analysis calls three paid APIs and takes seconds, so the HTTP request only records the call and enqueues it. The worker retries a failed job up to 3 times with exponential backoff (capped at 30 s); a job that still fails goes to a dead-letter queue instead of disappearing, so it can be inspected. Progress reaches the browser over a WebSocket.
+- **Speech-to-text failover.** Deepgram is the primary provider, with a 10 s timeout. If it errors or times out, the same audio goes to OpenAI Whisper and the call records that a failover happened and what it cost. The "Knock offline" button on Ops forces this path, so failover is something you can watch, not a diagram.
+- **Measuring the classifier against faults I injected on purpose.** For a real failed call nobody knows the right answer in advance. Injecting a known fault gives a ground-truth label, so precision and recall are measured, not guessed. The limitation is stated plainly: this measures how well it recognises these seven failure types, not every failure a production bot can have.
+- **Rules first, the LLM only where rules can't decide.** Timeouts, hang-ups, network drops and crashes come from deterministic signals; bad transcription comes from the provider's own confidence scores. An LLM is used only for the hallucination check and for writing the postmortem, which keeps verdicts cheap, fast and repeatable.
+- **Postgres rows per call and per stage, not dashboards of averages.** The question this tool answers is "why did this call fail", so every stage's timing, cost, provider and verdict is a row you can query.
+- **Private workspaces without accounts.** Each browser gets a random workspace id, and every read is filtered by it, so visitors can use the live demo without signing up and never see each other's calls. Daily limits per workspace and per network address, plus a spend cap, keep the public demo affordable.
 
 ## What it does
 

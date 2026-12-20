@@ -1,3 +1,4 @@
+import { faultLabel } from '../lib/faults';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../lib/api';
@@ -85,9 +86,9 @@ function CalibrationReference() {
         <tbody>
           {rows.map((x) => (
             <tr key={x.injected}>
-              <td className="mono">{x.injected}</td>
+              <td title={x.injected}>{faultLabel(x.injected)}</td>
               <td className="mono">{x.right} of {x.predicted.length}</td>
-              <td>{x.predicted.map((p, i) => <span key={i} className={`pc-tag ${p === x.injected ? 'green' : 'red'}`} style={{ marginRight: 6 }}>{p}</span>)}</td>
+              <td>{x.predicted.map((p, i) => <span key={i} className={`pc-tag ${p === x.injected ? 'green' : 'red'}`} style={{ marginRight: 6 }} title={p}>{faultLabel(p)}</span>)}</td>
             </tr>
           ))}
         </tbody>
@@ -185,7 +186,7 @@ function Calibration() {
         <div className="pc-meta-card">
           <p className="k">Overall accuracy</p>
           <p className="v">{data && data.total ? `${overall.toFixed(0)}%` : '—'}</p>
-          <p className="h">{data ? (data.total ? `${data.correct} correct of ${data.total} scored calls (${data.faultRuns} with an injected failure, ${data.cleanRuns} clean)` : 'no scored calls yet — see the measured reference below') : 'loading…'}</p>
+          <p className="h">{data ? (data.total ? `${data.correct} correct of ${data.total} scored calls${data.faultRuns != null ? ` (${data.faultRuns} with an injected failure, ${data.cleanRuns ?? 0} clean)` : ''}` : 'no scored calls yet — see the measured reference below') : 'loading…'}</p>
         </div>
         <div className="pc-meta-card">
           <p className="k">Accuracy last 24h</p>
@@ -212,7 +213,7 @@ function Calibration() {
               const right = cell(l, l) ?? 0;
               return (
                 <li key={l} style={{ display: 'flex', justifyContent: 'space-between', padding: '3px 0' }}>
-                  <span className="mono">{l}</span>
+                  <span title={l}>{faultLabel(l)}</span>
                   <b>{right} of {row} right</b>
                 </li>
               );
@@ -240,7 +241,7 @@ function Calibration() {
             <tbody>
               {perLabelEntries.map(([label, m]) => (
                 <tr key={label}>
-                  <td className="mono">{label}</td>
+                  <td title={label}>{faultLabel(label)}</td>
                   <td className="mono" title="true positives">{m.tp}</td>
                   <td className="mono" title="false negatives: injected but diagnosed as something else">{m.fn}</td>
                   <td className="mono" title="false positives: diagnosed as this label when it was something else">{m.fp}</td>
@@ -269,13 +270,13 @@ function Calibration() {
               <thead>
                 <tr>
                   <th>actual ↓ / predicted →</th>
-                  {LABELS.map((c) => <th key={c}>{c}</th>)}
+                  {LABELS.map((c) => <th key={c} title={c}>{faultLabel(c)}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {LABELS.map((r) => (
                   <tr key={r}>
-                    <td className="mono" style={{ color: 'var(--mute)' }}>{r === 'ok' ? 'ok (clean)' : r}</td>
+                    <td className="mono" style={{ color: 'var(--mute)' }}>{faultLabel(r)}</td>
                     {LABELS.map((c) => {
                       const n = cell(r, c);
                       const diag = r === c;
@@ -309,8 +310,8 @@ function Calibration() {
                 <tr key={m.id}>
                   <td className="mono"><Link to={`/calls/${m.id}`} style={{ color: 'var(--ink)' }}>{m.id.slice(0, 8)}</Link></td>
                   <td className="mono">{new Date(m.started_at).toISOString().slice(11, 19)}</td>
-                  <td><span className="pc-tag amber">{m.injected_fault}</span></td>
-                  <td><span className="pc-tag red">{m.predicted_category}</span></td>
+                  <td><span className="pc-tag amber" title={m.injected_fault}>{faultLabel(m.injected_fault)}</span></td>
+                  <td><span className="pc-tag red" title={m.predicted_category}>{faultLabel(m.predicted_category)}</span></td>
                   <td className="mono">{Number(m.classifier_confidence ?? 0).toFixed(2)}</td>
                   <td className="mono">{m.stt_provider_used ?? '—'}</td>
                 </tr>

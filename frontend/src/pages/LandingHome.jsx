@@ -1,15 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-// Assets live in frontend/src/assets. Rename the ChatGPT figure to hero-pipeline.png
-// (or change this one import line to its actual filename).
-// If this file is not in src/pages, adjust '../assets' to the right relative path.
-import HERO_IMG from '../assets/hero-pipeline.png';
-import IMG_AIRWAY from '../assets/head-airway.png';
-import IMG_TAX from '../assets/bg-taxonomy.png';
-import IMG_BRAIN from '../assets/bg-brain.png';
-import IMG_SPINE from '../assets/bg-spine.png';
-import IMG_LARYNX from '../assets/bg-larynx.png';
-import IMG_LUNGS from '../assets/bg-lungs.png';
+import HERO_IMG from '../assets/hero-pipeline.webp';
+import IMG_AIRWAY from '../assets/head-airway.webp';
+import IMG_TAX from '../assets/bg-taxonomy.webp';
+import IMG_BRAIN from '../assets/bg-brain.webp';
+import IMG_SPINE from '../assets/bg-spine.webp';
+import IMG_LARYNX from '../assets/bg-larynx.webp';
+import IMG_LUNGS from '../assets/bg-lungs.webp';
 import { AB, RECORDED } from '../lib/landingData.js';
 
 // Native landing page (the /landing.html iframe is no longer used).

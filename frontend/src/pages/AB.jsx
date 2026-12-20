@@ -1,3 +1,4 @@
+import { faultLabel, faultHint, describeConfig } from '../lib/faults';
 import { useEffect, useRef, useState } from 'react';
 import { api, ApiError } from '../lib/api';
 import PageChrome from '../components/PageChrome';
@@ -37,7 +38,7 @@ function SummaryCard({ label, cfg, sum, winner, hasScript }) {
   return (
     <div className={`pc-panel ${winner ? 'pc-winner' : ''}`}>
       <p className="pc-h" style={{ margin: 0 }}>{label}{winner && <span className="pc-tag green" style={{ marginLeft: 10 }}>winner</span>}</p>
-      <p className="mono" style={{ fontSize: 11, color: 'var(--mute)', margin: '4px 0 14px', wordBreak: 'break-all' }}>{JSON.stringify(cfg)}</p>
+      <p className="mono" style={{ fontSize: 11, color: 'var(--mute)', margin: '4px 0 14px', }}>{describeConfig(cfg)}</p>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
         <Stat label="Finished" value={sum.n} />
         <Stat label="Failed" value={`${sum.failed} (${pct(sum.failureRate)})`} warn={sum.failed > 0} />
@@ -219,7 +220,7 @@ export default function AB() {
           <div>
             <p className="pc-h">3. Failure to inject (optional)</p>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              {FAULTS.map((f) => <button key={f} onClick={() => setFaultType(f)} className={`pc-chip ${faultType === f ? 'on' : ''}`}>{f}</button>)}
+              {FAULTS.map((f) => <button key={f} onClick={() => setFaultType(f)} className={`pc-chip ${faultType === f ? 'on' : ''}`} title={faultHint(f)}>{faultLabel(f)}</button>)}
             </div>
           </div>
           <div>

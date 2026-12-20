@@ -1,3 +1,4 @@
+import { faultLabel, faultHint } from '../lib/faults';
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../lib/api';
@@ -429,12 +430,12 @@ function ChaosPanel() {
       {state.stoppedReason && <p className="pc-sub" role="status" style={{ marginBottom: 12 }}>Stopped: {state.stoppedReason}</p>}
       {err && <p className="pc-sub" role="alert" style={{ color: 'var(--red)', marginBottom: 12 }}>{err}</p>}
       <div>
-        <p className="mono" style={{ fontSize: 10, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--mute)', margin: '0 0 8px' }}>Fault mix</p>
+        <p className="mono" style={{ fontSize: 10, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--mute)', margin: '0 0 8px' }}>Which failures to fire</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-          <button onClick={toggleClean} className={`pc-chip ${state.includeCleanRuns ? 'on' : ''}`}>clean_runs</button>
+          <button onClick={toggleClean} className={`pc-chip ${state.includeCleanRuns ? 'on' : ''}`} title={faultHint('clean_runs')}>{faultLabel('clean_runs')}</button>
           {CHAOS_FAULTS.map((f) => {
             const on = state.faultMix?.includes(f);
-            return <button key={f} onClick={() => toggleFault(f)} className={`pc-chip ${on ? 'on red' : ''}`}>{f}</button>;
+            return <button key={f} onClick={() => toggleFault(f)} className={`pc-chip ${on ? 'on red' : ''}`} title={faultHint(f)}>{faultLabel(f)}</button>;
           })}
         </div>
       </div>

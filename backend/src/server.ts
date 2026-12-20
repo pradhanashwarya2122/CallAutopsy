@@ -18,7 +18,10 @@ export function createServer() {
   const app = express();
   // Behind Railway/Cloudflare, so req.ip is the real client, not the proxy.
   app.set('trust proxy', 1);
-  app.use(cors());
+  // CORS_ORIGINS="https://callautopsy.pages.dev,http://localhost:5173".
+  // Unset = any origin, which is fine for local dev only.
+  const origins = (process.env.CORS_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  app.use(cors(origins.length ? { origin: origins } : undefined));
   app.use(express.json({ limit: '25mb' }));
 
   // Friendly root — API-only server, so we tell visitors where the docs / app live.

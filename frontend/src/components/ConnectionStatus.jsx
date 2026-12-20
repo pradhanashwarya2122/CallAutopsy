@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api, BASE, connectivity } from '../lib/api';
 
 /*
-  Small floating banner in the top-right that shows a plain-English backend
+  Small floating banner in the bottom-right (clear of the nav) that shows a plain-English backend
   status. Never exposes the raw API URL — interviewers see a mental model
   ("Live", "Warming up", "Backend offline"), not a hostname.
 */
@@ -70,7 +70,7 @@ export default function ConnectionStatus() {
       role="status"
       aria-live="polite"
       style={{
-        position: 'fixed', top: 12, right: 12, zIndex: 9999,
+        position: 'fixed', bottom: 16, right: 16, zIndex: 9999,
         background: palette.bg, border: `1px solid ${palette.border}`,
         color: '#15130f', borderRadius: 8, padding: '10px 14px', maxWidth: 320,
         fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 11,

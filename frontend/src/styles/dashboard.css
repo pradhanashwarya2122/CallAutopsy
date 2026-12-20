@@ -160,7 +160,7 @@
 
 
 /* ===== figure (decorative, desktop only) ===== */
-.ap-fig-l{left:6px;top:120px;width:196px;height:520px;background-image:url('../assets/head-airway.png');background-size:contain;background-position:center;
+.ap-fig-l{left:6px;top:120px;width:196px;height:520px;background-image:url('../assets/head-airway.webp');background-size:contain;background-position:center;
   -webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
 
 /* ===== layout ===== */
