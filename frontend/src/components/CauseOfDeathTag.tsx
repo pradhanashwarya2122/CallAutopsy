@@ -1,31 +1,20 @@
+import { faultLabel } from '../lib/faults';
+
 interface Props {
   category?: string | null;
   cause?: string | null;
 }
-
-const LABEL: Record<string, string> = {
-  ok: 'HEALTHY',
-  bad_stt: 'BAD STT',
-  hallucination: 'HALLUCINATION',
-  tts_glitch: 'TTS GLITCH',
-  timeout: 'TIMEOUT',
-  user_hangup: 'USER HANGUP',
-  network_drop: 'NETWORK DROP',
-  exception: 'EXCEPTION',
-};
 
 export function CauseOfDeathTag({ category, cause }: Props) {
   const c = cause ?? category ?? 'unknown';
   const isOk = c === 'ok';
   return (
     <span
-      className={`inline-block px-2 py-0.5 font-mono text-[10px] tracking-wider uppercase rounded-sm border ${
-        isOk
-          ? 'border-green-700 text-green-800 bg-green-50'
-          : 'border-accent text-accent bg-red-50'
-      }`}
+      className="inline-flex items-center gap-1.5 px-3 py-1 text-[13px] font-medium rounded-full"
+      style={isOk ? { background: '#e9f6ec', color: '#1d8a3a' } : { background: '#fdecee', color: '#d70015' }}
     >
-      {LABEL[c] ?? c}
+      <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'currentColor' }} />
+      {c === 'unknown' ? 'Unclassified failure' : faultLabel(c)}
     </span>
   );
 }

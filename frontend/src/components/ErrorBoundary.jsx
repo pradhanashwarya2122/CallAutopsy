@@ -25,31 +25,31 @@ export default class ErrorBoundary extends Component {
       <div
         style={{
           minHeight: '100vh',
-          background: '#f8f5ef',
+          background: '#f5f5f7',
           display: 'grid',
           placeItems: 'center',
           padding: 24,
-          fontFamily: "'IBM Plex Mono', ui-monospace, monospace",
-          color: '#15130f',
+          fontFamily: 'var(--sans)',
+          color: '#1d1d1f',
         }}
       >
         <div
           style={{
             maxWidth: 560,
-            background: '#fbf7ee',
-            border: '1px solid #eab8b4',
-            borderRadius: 12,
+            background: '#ffffff',
+            border: 0,
+            borderRadius: 20,
             padding: '28px 30px',
-            boxShadow: '0 20px 40px -22px rgba(60,45,20,.5)',
+            boxShadow: '0 18px 44px rgba(0,0,0,.08)',
           }}
         >
           <p
             style={{
-              fontFamily: "'Newsreader', Georgia, serif",
+              fontFamily: 'var(--display)',
               fontSize: 12,
               letterSpacing: '.22em',
               textTransform: 'uppercase',
-              color: '#d0161c',
+              color: '#d70015',
               margin: 0,
             }}
           >
@@ -57,7 +57,7 @@ export default class ErrorBoundary extends Component {
           </p>
           <h1
             style={{
-              fontFamily: "'Newsreader', Georgia, serif",
+              fontFamily: 'var(--display)',
               fontWeight: 500,
               fontSize: 36,
               letterSpacing: '-.02em',
@@ -66,15 +66,15 @@ export default class ErrorBoundary extends Component {
           >
             Something misfired.
           </h1>
-          <p style={{ fontSize: 13, lineHeight: 1.55, color: '#4a443b', margin: '0 0 14px' }}>
+          <p style={{ fontSize: 13, lineHeight: 1.55, color: '#6e6e73', margin: '0 0 14px' }}>
             The page tripped over an error mid-render. Nothing else is broken — you can retry, reload, or head back
             to the landing page.
           </p>
           <pre
             style={{
-              background: '#fce4e0',
+              background: '#fdecee',
               border: '1px solid #f3c3bc',
-              borderRadius: 6,
+              borderRadius: 980,
               padding: '10px 12px',
               fontSize: 11,
               lineHeight: 1.5,
@@ -91,12 +91,12 @@ export default class ErrorBoundary extends Component {
             <button
               onClick={this.reset}
               style={{
-                border: '1px solid #15130f',
-                background: '#15130f',
+                border: 0,
+                background: '#0071e3',
                 color: '#fff',
                 padding: '9px 18px',
-                borderRadius: 6,
-                fontFamily: "'Newsreader', serif",
+                borderRadius: 980,
+                fontFamily: 'var(--display)',
                 fontSize: 15,
                 cursor: 'pointer',
               }}
@@ -106,12 +106,12 @@ export default class ErrorBoundary extends Component {
             <button
               onClick={this.reload}
               style={{
-                border: '1px solid #b9b2a0',
-                background: 'transparent',
-                color: '#15130f',
+                border: 0,
+                background: 'rgba(0,0,0,0.05)',
+                color: '#1d1d1f',
                 padding: '9px 18px',
-                borderRadius: 6,
-                fontFamily: "'Newsreader', serif",
+                borderRadius: 980,
+                fontFamily: 'var(--display)',
                 fontSize: 15,
                 cursor: 'pointer',
               }}
@@ -121,17 +121,17 @@ export default class ErrorBoundary extends Component {
             <button
               onClick={this.goHome}
               style={{
-                border: '1px solid #b9b2a0',
-                background: 'transparent',
-                color: '#15130f',
+                border: 0,
+                background: 'rgba(0,0,0,0.05)',
+                color: '#1d1d1f',
                 padding: '9px 18px',
-                borderRadius: 6,
-                fontFamily: "'Newsreader', serif",
+                borderRadius: 980,
+                fontFamily: 'var(--display)',
                 fontSize: 15,
                 cursor: 'pointer',
               }}
             >
-              Back to landing
+              Go to home page
             </button>
           </div>
         </div>

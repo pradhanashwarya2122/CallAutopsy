@@ -187,7 +187,7 @@ export default function AB() {
 
   const chosen = (samples || []).find((s) => s.id === sampleId);
   return (
-    <PageChrome active="A/B" eyebrow="Comparative Trial" title="A/B" titleEm="comparison." tagline="Run the same call through two configurations and read the verdict.">
+    <PageChrome active="A/B" eyebrow="Compare" title="Which setup is better?" tagline="Run the same call through two setups, for example Deepgram vs Whisper or a cheap AI model vs a premium one, and get a clear verdict on speed, cost and quality.">
       <div className="pc-panel pc-section">
         <p className="pc-h">1. Call to test</p>
         {samples === null ? <p className="pc-sub">Loading demo calls…</p> : samplesError ? (
@@ -207,8 +207,8 @@ export default function AB() {
         <p className="pc-h">2. Scenario</p>
         <div className="pc-grid g3" style={{ marginTop: 6 }}>
           {SCENARIOS.map((s) => (
-            <button key={s.id} onClick={() => setScenario(s)} className="pc-panel" style={{ textAlign: 'left', cursor: 'pointer', background: scenario.id === s.id ? 'rgba(255,253,247,.98)' : 'var(--panel)', borderColor: scenario.id === s.id ? 'var(--ink)' : 'var(--line)', borderWidth: scenario.id === s.id ? 2 : 1, padding: scenario.id === s.id ? '17px 19px' : '18px 20px' }}>
-              <p style={{ fontFamily: 'var(--serif)', fontSize: 20, fontWeight: 500, margin: 0 }}>{s.label}</p>
+            <button key={s.id} onClick={() => setScenario(s)} className="pc-panel" aria-pressed={scenario.id === s.id} style={{ textAlign: 'left', cursor: 'pointer', background: scenario.id === s.id ? 'var(--accent-bg)' : '#fafafc', boxShadow: scenario.id === s.id ? '0 0 0 2px var(--accent)' : 'inset 0 0 0 1px var(--line)', transition: 'box-shadow .2s, background .2s' }}>
+              <p style={{ fontFamily: 'var(--display)', fontSize: 17, fontWeight: 600, letterSpacing: '-.02em', margin: 0 }}>{s.label}</p>
               <p className="pc-sub" style={{ marginTop: 6 }}>{s.desc}</p>
             </button>
           ))}

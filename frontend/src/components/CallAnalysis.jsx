@@ -1,4 +1,5 @@
 import '../styles/dashboard.css';
+import '../styles/apple.css';
 
 const pretty = (s) => String(s || '').replace(/_/g, ' ');
 const SEVERITY = { issue: 'Problem', warn: 'Notice', info: 'Note' };

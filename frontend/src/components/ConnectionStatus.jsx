@@ -59,10 +59,10 @@ export default function ConnectionStatus() {
   if (hidden) return null;
 
   const palette = {
-    checking: { bg: '#f4efe3', border: '#d8d2c3', dot: '#8a8577', label: 'Checking backend…', sub: 'Warming up the pipeline' },
-    warming:  { bg: '#f7e5bf', border: '#d9b06d', dot: '#a5620a', label: 'Backend warming up',  sub: 'Database / Redis not ready yet' },
-    ok:       { bg: '#d8eee2', border: '#8ccaa9', dot: '#12935f', label: 'Live',                sub: 'Connected to CallAutopsy backend' },
-    down:     { bg: '#fbd9d3', border: '#eb8f86', dot: '#d0161c', label: 'Backend offline',     sub: error || 'Backend not responding' },
+    checking: { dot: '#aeaeb2', label: 'Connecting…',        sub: 'Waking up the analysis server' },
+    warming:  { dot: '#ff9f0a', label: 'Almost ready',        sub: 'The server is starting up. Try again in a few seconds.' },
+    ok:       { dot: '#30d158', label: 'Ready',               sub: 'Connected to the analysis server' },
+    down:     { dot: '#ff3b30', label: 'Server unavailable',  sub: error || 'The analysis server is not responding. Try again shortly.' },
   }[tone];
 
   return (
@@ -71,10 +71,11 @@ export default function ConnectionStatus() {
       aria-live="polite"
       style={{
         position: 'fixed', bottom: 16, right: 16, zIndex: 9999,
-        background: palette.bg, border: `1px solid ${palette.border}`,
-        color: '#15130f', borderRadius: 8, padding: '10px 14px', maxWidth: 320,
-        fontFamily: "'IBM Plex Mono', ui-monospace, monospace", fontSize: 11,
-        boxShadow: '0 8px 22px -10px rgba(60,45,20,.45)',
+        background: 'rgba(255,255,255,0.86)', backdropFilter: 'saturate(180%) blur(20px)', WebkitBackdropFilter: 'saturate(180%) blur(20px)',
+        border: '0.5px solid rgba(0,0,0,0.1)',
+        color: '#1d1d1f', borderRadius: 14, padding: '11px 14px', maxWidth: 320,
+        fontFamily: 'var(--sans)', fontSize: 13,
+        boxShadow: '0 10px 30px rgba(0,0,0,.12)',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 3 }}>

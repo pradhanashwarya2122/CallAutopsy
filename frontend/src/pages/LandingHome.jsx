@@ -72,7 +72,6 @@ const STUDIES = [
 ];
 
 const CSS = `
-@import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&display=swap');
 .lp{--paper:#F8F5EF;--tan:#f3ecdc;--line:#e3d9c7;--ink:#141210;--mut:#6b6357;--red:#d0161c;--ok:#2f6b4f;font-family:'Newsreader',Georgia,serif;color:var(--ink);background:var(--paper);min-height:100vh}
 .lp *{box-sizing:border-box}
 .lp .mono,.lp .m{font-family:'IBM Plex Mono',ui-monospace,monospace}
@@ -361,6 +360,68 @@ const CSS = `
 @media(max-width:560px){.lp .tax{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media(prefers-reduced-motion:reduce){.lp *{animation:none!important;transition:none!important}.lp .pb i{width:var(--to,100%)}.lp .chain .ln{transform:none}.lp .chain .ev{opacity:1}.lp .bt .b i{width:var(--w)}}
+
+/* Stacked hero (tablets, small laptops): headline first, then the live case card, then the drawing. */
+@media(max-width:1100px){
+  .lp.lp .hero{display:flex;flex-direction:column;align-items:stretch;min-height:0;padding-top:56px}
+  .lp.lp .hero .copy{order:1;max-width:680px}
+  .lp.lp .hero .case{order:2;margin:40px 0 0;width:min(520px,100%)}
+  .lp.lp .hero .art{order:3;margin-top:40px}
+}
+
+/* ===== Apple-style layer: system type, white and light-gray sections, blue accent, soft cards ===== */
+.lp.lp{--paper:#fff;--tan:#f5f5f7;--line:rgba(0,0,0,.08);--ink:#1d1d1f;--mut:#6e6e73;--accent:#0071e3;
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.lp.lp .mono,.lp.lp .m{font-family:'SF Mono',ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace}
+.lp.lp .nav{height:56px;background:rgba(251,251,253,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.lp.lp .nav:after{display:none}
+.lp.lp .brand b{font-size:19px;font-weight:600;letter-spacing:-.02em}
+.lp.lp .brand span{font-family:inherit;font-size:12px;letter-spacing:0;color:var(--mut)}
+.lp.lp .links{gap:6px}
+.lp.lp .links a{font-size:14px;font-weight:500;color:#424245;padding:7px 12px;border:0;border-radius:980px}
+.lp.lp .links a:hover,.lp.lp .links a.on{color:var(--ink);background:rgba(0,0,0,.05);border:0}
+.lp.lp .cta{font-family:inherit;font-size:15px;font-weight:500;padding:11px 22px;border:0;border-radius:980px;background:var(--accent);color:#fff;letter-spacing:-.01em}
+.lp.lp .cta:before{display:none}
+.lp.lp .cta:hover{background:#0077ed;color:#fff}
+.lp.lp .cta.ghost{background:rgba(0,0,0,.05);color:var(--ink)}
+.lp.lp .cta.ghost:hover{background:rgba(0,0,0,.09);color:var(--ink)}
+.lp.lp .nav .cta{padding:8px 16px;font-size:14px}
+.lp.lp a:focus-visible,.lp.lp button:focus-visible{outline:3px solid rgba(0,113,227,.45);outline-offset:2px;border-radius:10px}
+.lp.lp h1,.lp.lp h2,.lp.lp h3{font-family:inherit;letter-spacing:-.035em}
+.lp.lp h2{font-weight:700}
+.lp.lp .hero h1{font-weight:700;letter-spacing:-.045em}
+.lp.lp .hero h1 em{font-style:normal;font-weight:700;color:var(--mut)}
+.lp.lp .hero .sub,.lp.lp .lede{font-size:21px;color:var(--mut);letter-spacing:-.01em}
+.lp.lp .lab{font-family:inherit;font-size:14px;font-weight:600;letter-spacing:0;color:var(--accent)}
+.lp.lp .lab:before{display:none}
+.lp.lp .facts div{border-left-color:var(--line)}
+.lp.lp .facts b{font-weight:700}
+.lp.lp .facts span{font-family:inherit;font-size:13px}
+.lp.lp .trace{border-color:var(--line);background:none}
+/* hero band matches the drawing's paper tone so the art has no visible box edge */
+.lp.lp .hero{background:#f6f3eb}
+@media(min-width:1101px){.lp.lp .copy{max-width:min(500px,36vw)}.lp.lp .hero h1{font-size:clamp(42px,4.2vw,68px)}}
+.lp.lp .hero:before{background:linear-gradient(90deg,#f6f3eb 0,#f6f3eb 34%,rgba(246,243,235,0) 60%)}
+.lp.lp .trace span{background:#fff}
+.lp.lp .sec{padding:96px clamp(20px,6vw,96px)}
+.lp.lp .bgart{opacity:.18!important}
+.lp.lp .case,.lp.lp .rep,.lp.lp .ba,.lp.lp .ba2,.lp.lp .cs>div,.lp.lp .uc div,.lp.lp .trade{border:0;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.06)}
+.lp.lp .sec.alt .case,.lp.lp .sec.alt .rep{background:#fff}
+.lp.lp .cs,.lp.lp .uc{gap:16px;border:0}
+.lp.lp .cs>div+div,.lp.lp .uc div+div,.lp.lp .ba>div+div{border-left:0}
+.lp.lp .cs>div,.lp.lp .uc div{padding:24px}
+.lp.lp .chip{font-family:inherit;font-size:13px;font-weight:500;border:0;border-radius:980px;background:rgba(0,0,0,.05)}
+.lp.lp .chip.on{background:var(--ink);color:#fff}
+.lp.lp .tax button{border-radius:18px}
+.lp.lp .stp{border-radius:16px}
+.lp.lp .stp .n{font-family:inherit}
+.lp.lp .band{background:#f5f5f7;color:var(--ink)}
+.lp.lp .band .cta{background:var(--accent);color:#fff}
+.lp.lp .foot{font-family:inherit;color:var(--mut)}
+.lp.lp .case{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',system-ui,sans-serif}
+.lp.lp .tb{background:#f2f2f4;border-radius:4px}
+.lp.lp .tax .x,.lp.lp .tax .note,.lp.lp .ev small,.lp.lp .cs .m,.lp.lp .trade small{font-family:inherit}
+
 `;
 
 /* ---------- helpers ---------- */

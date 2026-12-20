@@ -232,7 +232,7 @@ function Calibration() {
       <div className="pc-section pc-panel">
         <h3 className="pc-h">Per-label metrics</h3>
         {!data || !perLabelEntries.length ? (
-          <p className="pc-sub">No scored calls yet. Use "Generate calibration data" above, or run demo calls with "Simulate a failure" on the Dashboard. The measured reference below shows what a full run looks like.</p>
+          <p className="pc-sub">No scored calls yet. Use "Generate calibration data" above, or run demo calls with "Simulate a failure" on the Diagnose page. The measured reference below shows what a full run looks like.</p>
         ) : (
           <table className="pc-table">
             <thead>
@@ -649,16 +649,15 @@ export default function Analyze() {
   return (
     <PageChrome
       active="Analyze"
-      eyebrow="Case Notes"
-      title="Analyze the"
-      titleEm="patterns."
-      tagline="Historical accuracy, cost impact at scale, and hallucination regression."
+      eyebrow="Accuracy"
+      title="How much can you trust the diagnosis?"
+      tagline="See how often CallAutopsy names the right failure, what failures would cost you at scale, and how often the AI reply makes things up."
     >
       <Tabs
         tabs={[
-          { id: 'calibration',   label: 'Calibration',    render: () => <Calibration /> },
-          { id: 'blast-radius',  label: 'Blast radius',   render: () => <BlastRadius /> },
-          { id: 'hallucination', label: 'Hallucination',  render: () => <HallucinationSuite /> },
+          { id: 'calibration',   label: 'Diagnosis accuracy',    render: () => <Calibration /> },
+          { id: 'blast-radius',  label: 'Cost at scale',   render: () => <BlastRadius /> },
+          { id: 'hallucination', label: 'Made-up answers',  render: () => <HallucinationSuite /> },
         ]}
       />
     </PageChrome>

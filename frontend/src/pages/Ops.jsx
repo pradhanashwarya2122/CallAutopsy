@@ -127,7 +127,7 @@ function SLASettings() {
           <div style={{ flex: 1 }}>
             <p className="pc-h" style={{ margin: 0 }}>Current status</p>
             <p style={{ fontFamily: 'var(--serif)', fontSize: 22, fontWeight: 500, margin: '4px 0 0' }}>
-              {error && !state ? 'Unavailable' : !state ? 'Loading…' : state.total === 0 ? 'No calls yet' : breached ? 'Breached' : state.total < 5 ? 'Too few calls to judge' : 'Within SLA'}
+              {error && !state ? 'Unavailable' : !state ? 'Loading…' : state.total === 0 ? 'No calls yet' : breached ? 'Breached' : state.total < 5 ? 'Too few calls to judge' : 'Healthy'}
               {state && (
                 <span className="mono" style={{ fontSize: 13, color: 'var(--mute)', marginLeft: 14 }}>
                   {state.total ? `${state.failed} of ${state.total} calls failed (${state.observed.toFixed(1)}%)` : 'no finished calls'} in the last {state.windowMinutes} min · threshold {state.threshold}%
@@ -292,7 +292,7 @@ function Healing() {
           <div className="pc-panel">
             <p className="pc-sub">
               {suggestions.length === 0
-                ? `No suggestions yet. Run a few calls with "Simulate a failure" on the Dashboard (${threshold}+ of the same type), then generate.`
+                ? `No suggestions yet. Run a few calls with "Simulate a failure" on the Diagnose page (${threshold}+ of the same type), then generate.`
                 : 'All suggestions dismissed.'}
             </p>
           </div>
@@ -352,7 +352,7 @@ function QueueStatsPanel() {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 12, textAlign: 'center', marginTop: 12 }}>
         {items.map(([k, v, tone]) => (
           <div key={k}>
-            <p className="mono" style={{ fontSize: 10, letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--mute)', margin: 0 }}>{k}</p>
+            <p className="mono" style={{ fontSize: 10, letterSpacing: '.16em', textTransform: 'uppercase', color: 'var(--mute)', margin: 0 }} title={k}>{QUEUE_LABEL[k] ?? k}</p>
             <p style={{ fontFamily: 'var(--serif)', fontSize: 26, fontWeight: 500, margin: '6px 0 0', color: (v > 0 && (k === 'failed' || k === 'dlq')) ? 'var(--red)' : 'var(--ink)' }}>{v}</p>
           </div>
         ))}
@@ -391,6 +391,8 @@ function OutageToggle() {
   );
 }
 
+const QUEUE_LABEL = { waiting: 'Waiting', active: 'Running', delayed: 'Retrying soon', failed: 'Failed', dlq: 'Gave up' };
+
 const CHAOS_FAULTS = ['bad_stt', 'hallucination', 'tts_glitch', 'timeout', 'user_hangup', 'network_drop', 'exception'];
 
 function ChaosPanel() {
@@ -414,7 +416,7 @@ function ChaosPanel() {
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
         <p className="pc-h" style={{ margin: 0 }}>Chaos mode</p>
         <button onClick={toggle} className={`pc-chip ${state.enabled ? 'on' : ''}`} style={{ padding: '6px 14px' }}>
-          {state.enabled ? 'ON — firing continuously' : 'OFF'}
+          {state.enabled ? 'On, firing calls' : 'Off'}
         </button>
       </div>
       <p className="pc-sub" style={{ marginBottom: 14 }}>Fires random demo calls, some with failures injected, into your own workspace. Each one counts against your daily limit, so it stops on its own when the limit is reached (and after 15 minutes).</p>
@@ -465,16 +467,15 @@ export default function Ops() {
   return (
     <PageChrome
       active="Ops"
-      eyebrow="Control Room"
-      title="Operations"
-      titleEm="playbook."
-      tagline="SLA thresholds, self-healing suggestions, queue depth, chaos, and provider-outage rehearsal."
+      eyebrow="Monitor"
+      title="Keep your calls healthy."
+      tagline="Set an alert threshold, get suggested fixes for failures that keep recurring, and rehearse outages to watch the backup provider take over."
     >
       <Tabs
         tabs={[
-          { id: 'sla',     label: 'SLA',            render: () => <SLASettings /> },
-          { id: 'healing', label: 'Self-healing',   render: () => <Healing /> },
-          { id: 'queue',   label: 'Queue & chaos',  render: () => <ControlRoom /> },
+          { id: 'sla',     label: 'Alerts',            render: () => <SLASettings /> },
+          { id: 'healing', label: 'Suggested fixes',   render: () => <Healing /> },
+          { id: 'queue',   label: 'Outage drills',  render: () => <ControlRoom /> },
         ]}
       />
     </PageChrome>

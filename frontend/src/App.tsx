@@ -10,52 +10,55 @@ import ConnectionStatus from './components/ConnectionStatus.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 
 const NAV: [string, string][] = [
-  ['/app', 'Dashboard'],
-  ['/analyze', 'Analyze'],
-  ['/ab', 'A/B'],
-  ['/ops', 'Ops'],
+  ['/app', 'Diagnose'],
+  ['/ab', 'Compare'],
+  ['/analyze', 'Accuracy'],
+  ['/ops', 'Monitor'],
 ];
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'var(--paper)' }}>
       <header
-        className="sticky top-0 z-10 backdrop-blur-sm"
-        style={{ borderBottom: '1px solid var(--line)', background: 'rgba(252,250,246,0.94)' }}
+        className="sticky top-0 z-10"
+        style={{
+          borderBottom: '1px solid var(--line)',
+          background: 'rgba(251,251,253,0.8)',
+          backdropFilter: 'saturate(180%) blur(20px)',
+          WebkitBackdropFilter: 'saturate(180%) blur(20px)',
+        }}
       >
-        <div className="max-w-6xl mx-auto px-8 py-3 flex items-center gap-8">
-          <Link to="/" className="block group" title="Back to landing">
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] transition-colors" style={{ color: 'var(--mut)' }}>Case File</p>
-            <h1 className="text-lg tracking-tight" style={{ fontFamily: '"Newsreader", Georgia, serif', fontWeight: 600, color: 'var(--ink)' }}>
-              CallAutopsy
-            </h1>
+        <div className="max-w-6xl mx-auto px-6 h-14 flex items-center gap-6">
+          <Link to="/" className="flex items-center gap-2" title="About CallAutopsy" style={{ color: 'var(--ink)' }}>
+            <span style={{ width: 22, height: 22, borderRadius: 7, background: 'linear-gradient(135deg,#ff453a,#ff9f0a)' }} />
+            <span className="text-[17px] font-semibold tracking-tight">CallAutopsy</span>
           </Link>
-          <nav className="flex gap-1 text-sm ml-auto flex-wrap">
+          <nav className="flex gap-0.5 text-sm ml-auto flex-wrap items-center">
             {NAV.map(([to, label]) => (
               <NavLink
                 key={to}
                 to={to}
                 end={to === '/app'}
-                className={({ isActive }) => `px-4 py-1.5 rounded-sm transition-colors ${isActive ? 'font-medium' : ''}`}
+                className="px-3.5 py-1.5 rounded-full font-medium transition-colors hover:bg-black/5"
                 style={({ isActive }) => ({
-                  color: isActive ? 'var(--ink)' : 'var(--mut)',
-                  background: isActive ? 'var(--hero)' : 'transparent',
+                  color: isActive ? 'var(--ink)' : '#424245',
+                  background: isActive ? 'rgba(0,0,0,0.07)' : undefined,
                 })}
               >
                 {label}
               </NavLink>
             ))}
-            <Link to="/" className="ml-3 px-4 py-1.5 rounded-sm text-sm" style={{ color: '#fff', background: 'var(--ink)' }}>
-              ← Landing
+            <Link to="/" className="ml-2 px-3.5 py-1.5 rounded-full font-medium hover:bg-blue-50" style={{ color: 'var(--accent)' }}>
+              About
             </Link>
           </nav>
         </div>
       </header>
-      <main className="max-w-6xl mx-auto w-full px-8 py-10 flex-1">{children}</main>
-      <footer className="py-5 mt-10" style={{ borderTop: '1px solid var(--line)', background: 'rgba(252,250,246,0.6)' }}>
-        <div className="max-w-6xl mx-auto px-8 flex items-center justify-between text-xs" style={{ color: 'var(--mut)' }}>
-          <p className="font-mono">call-autopsy · post-call failure analysis</p>
-          <p className="font-mono">STT · LLM · TTS · every failure with a cause of death</p>
+      <main className="max-w-6xl mx-auto w-full px-6 py-10 flex-1">{children}</main>
+      <footer className="py-6 mt-10" style={{ borderTop: '1px solid var(--line)' }}>
+        <div className="max-w-6xl mx-auto px-6 flex items-center justify-between text-xs flex-wrap gap-2" style={{ color: 'var(--mut)' }}>
+          <p>CallAutopsy · find which step of a voice-bot call broke</p>
+          <p>Speech-to-text · AI reply · Text-to-speech</p>
         </div>
       </footer>
     </div>

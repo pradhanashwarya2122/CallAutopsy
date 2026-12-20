@@ -4,13 +4,16 @@
 
 :root {
   color-scheme: light;
-  --hero: #F3F0E8;
-  --paper: #F8F5EF;
-  --card: #FCFAF6;
-  --ink: #15130F;
-  --mut: #5B574E;
-  --line: #DFDACE;
-  --accent: #9B1F1F;
+  --hero: #ececf0;
+  --paper: #f5f5f7;
+  --card: #ffffff;
+  --ink: #1d1d1f;
+  --mut: #6e6e73;
+  --line: rgba(0, 0, 0, 0.08);
+  --accent: #0071e3;
+  --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --mono: 'SF Mono', ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace;
 }
 
 html {
@@ -20,21 +23,25 @@ html {
 body {
   background-color: var(--paper);
   color: var(--ink);
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.47;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 code, pre, .font-mono {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: var(--mono);
+  font-feature-settings: 'tnum';
 }
 
 .font-serif, .serif {
-  font-family: 'Newsreader', Georgia, serif;
+  font-family: var(--display);
+  letter-spacing: -0.02em;
 }
 
 ::selection {
-  background: rgba(155, 31, 31, 0.15);
+  background: rgba(0, 113, 227, 0.18);
   color: var(--ink);
 }
 
@@ -64,7 +71,8 @@ input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   width: 14px;
   height: 14px;
-  background: var(--ink);
+  background: #fff;
+  box-shadow: 0 0 0 0.5px rgba(0,0,0,.08), 0 2px 6px rgba(0,0,0,.2);
   border-radius: 50%;
   cursor: pointer;
 }
@@ -78,7 +86,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 :focus-visible {
-  outline: 2px solid rgba(21,19,15,0.5);
+  outline: 3px solid rgba(0, 113, 227, 0.45);
   outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: 8px;
 }

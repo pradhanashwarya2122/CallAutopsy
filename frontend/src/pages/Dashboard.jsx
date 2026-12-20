@@ -1,3 +1,4 @@
+import { faultLabel } from '../lib/faults';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, ApiError } from '../lib/api';
@@ -10,17 +11,18 @@ import CallAnalysisPanels, { Turns } from '../components/CallAnalysis.jsx';
 import { CATEGORY_LABEL, GROUP_LABEL } from '../lib/sampleGroups';
 import '../styles/dashboard.css';
 import '../styles/premium-motion.css';
+import '../styles/apple.css';
 
 const NAV = [
-  { label: 'Analyze', to: '/analyze' },
-  { label: 'A/B', to: '/ab' },
-  { label: 'Ops', to: '/ops' },
+  { label: 'Compare', to: '/ab' },
+  { label: 'Accuracy', to: '/analyze' },
+  { label: 'Monitor', to: '/ops' },
 ];
 
-const RING = { stt: '#1e88ff', llm: '#14a36f', tts: '#6a5cd6', analysis: '#d24fa0' };
+const RING = { stt: '#0a84ff', llm: '#34c759', tts: '#af52de', analysis: '#ff9f0a' };
 const STAGE_ORDER = ['stt', 'llm', 'tts'];
 const COST_ORDER = ['stt', 'llm', 'tts', 'analysis'];
-const STAGE_NAME = { stt: 'Speech-to-text', llm: 'Reply generation', tts: 'Text-to-speech' };
+const STAGE_NAME = { stt: 'Speech-to-text', llm: 'AI reply', tts: 'Text-to-speech', analysis: 'Call analysis' };
 const CAUSE_STAGE = { bad_stt: 'stt', hallucination: 'llm', tts_glitch: 'tts' };
 
 const CAUSE_META = {
@@ -465,7 +467,7 @@ function FaultFold({ value, onChange }) {
   const t = value.type;
   return (
     <details className="ap-fold">
-      <summary>Simulate a failure <span className="on">{t === 'none' ? 'off' : t}</span></summary>
+      <summary>Simulate a failure <span className={t === 'none' ? 'off' : 'on'}>{t === 'none' ? 'Off' : faultLabel(t)}</span></summary>
       <p className="hint">Breaks your next analysis on purpose so you can see how CallAutopsy diagnoses it. It applies to one analysis, then switches itself off.</p>
       <div className="ap-select">
         <select
@@ -521,7 +523,7 @@ function AboutBox({ hasCalls, faultOn }) {
 // A four-step path through the product, ticked off as the user does each step, so the order is never a guess.
 function StartGuide({ hasCalls, faultOn }) {
   const steps = [
-    ['Pick a call', 'Choose a demo recording on the left (or record or upload your own).', true],
+    ['Pick a call', 'Choose a demo recording below, or record or upload your own.', true],
     ['Break it on purpose (optional)', 'Turn on “Simulate a failure” and choose one, to see how that failure looks.', !!faultOn],
     ['Press Analyze, then read the verdict', 'You get the step that failed, the evidence, the time and the cost of each step.', hasCalls],
   ];
@@ -532,7 +534,7 @@ function StartGuide({ hasCalls, faultOn }) {
       ))}
       <li className={hasCalls ? 'next' : 'locked'}>
         <span>4</span>
-        <div><b>Compare two setups</b><em>{hasCalls ? <>Now run the same call on two configurations: <Link to="/ab">open the A/B page →</Link></> : 'After your first analysis, the A/B page runs the same call on two setups and tells you which is better.'}</em></div>
+        <div><b>Compare two setups</b><em>{hasCalls ? <>Now run the same call on two configurations: <Link to="/ab">open Compare →</Link></> : 'After your first analysis, Compare runs the same call on two setups and tells you which is better.'}</em></div>
       </li>
     </ol>
   );
@@ -763,7 +765,7 @@ function StageTimeline({ detail, state }) {
           return (
             <div key={k} style={{ display: 'contents' }}>
               <div className={`ap-stage ${bad ? 'bad' : ''} ${s ? '' : 'pending'}`} style={{ '--sc': bad ? '#e2372b' : RING[k] }}>
-                <div className="n">{k}</div>
+                <div className="n">{STAGE_NAME[k] ?? k}</div>
                 <div className="p">{s?.provider || STAGE_NAME[k]}</div>
                 <div className="l">{s ? `${s.latency_s.toFixed(2)}s` : '—'}</div>
                 <div className="c">{s ? formatUsd(s.cost_usd) : ' '}</div>
@@ -1128,17 +1130,17 @@ export default function Dashboard() {
           <WorkspaceChip />
         </div>
         <nav className="ap-nav" aria-label="Primary">
-          <span className="on" aria-current="page">Dashboard</span>
+          <span className="on" aria-current="page">Diagnose</span>
           {NAV.map((n) => <Link key={n.to} to={n.to}>{n.label}</Link>)}
-          <Link to="/" className="ap-landing"><ArrowLeft size={17} /> Landing</Link>
+          <Link to="/" className="ap-landing">About</Link>
         </nav>
       </div>
 
       <header className="ap-head">
         <div>
-          <div className="ap-eyebrow">Case File</div>
-          <h1 className="ap-title">Call<em>Autopsy</em></h1>
-          <p className="ap-tagline">Trace every failed call to the stage that broke it.</p>
+          <div className="ap-eyebrow">Voice-bot diagnostics</div>
+          <h1 className="ap-title">Find out why a call failed.</h1>
+          <p className="ap-tagline">Run a call through speech-to-text, the AI reply and text-to-speech. See which step broke, why, and what each step cost.</p>
           <AboutBox hasCalls={(summary?.total_calls ?? 0) > 0} faultOn={!!(fault?.type && fault.type !== 'none')} />
         </div>
       </header>

@@ -4,6 +4,8 @@ import { api } from '../lib/api';
 import { Skeleton } from '../components/Skeleton';
 import { PlayIcon } from '../components/Icons';
 
+const NAME: Record<string, string> = { stt: 'Speech-to-text', llm: 'AI reply', tts: 'Text-to-speech', analysis: 'Call analysis' };
+
 export function Replay() {
   const { id } = useParams();
   const [data, setData] = useState<any>(null);
@@ -17,48 +19,46 @@ export function Replay() {
   if (failed && !data) {
     return (
       <div>
-        <Link to="/app" className="font-mono text-xs text-neutral-500 hover:text-neutral-900">← Dashboard</Link>
-        <p className="mt-6 text-sm">Could not load this replay. The case may not exist in your workspace.</p>
+        <Link to="/app" className="text-sm font-medium" style={{ color: 'var(--accent)' }}>‹ Back to Diagnose</Link>
+        <h1 className="mt-8 text-[32px] font-bold tracking-tight">Replay unavailable</h1>
+        <p className="mt-2 text-[17px]" style={{ color: 'var(--mut)' }}>This call may have been made in a different browser, or it no longer exists.</p>
       </div>
     );
   }
   if (!data) return <Skeleton h={40} />;
   const stages = data.stages ?? [];
   const cur = stages[step];
+  const card = { boxShadow: '0 1px 2px rgba(0,0,0,.04), 0 6px 20px rgba(0,0,0,.05)' };
 
   return (
-    <div>
-      <Link to={`/calls/${id}`} className="font-mono text-xs text-neutral-500 hover:text-neutral-900">
-        ← Case file
-      </Link>
-      <p className="font-mono text-xs uppercase tracking-widest text-neutral-500 mt-4 mb-4">Replay</p>
+    <div className="max-w-4xl">
+      <Link to={`/calls/${id}`} className="text-sm font-medium" style={{ color: 'var(--accent)' }}>‹ Full report</Link>
+      <h1 className="mt-6 mb-2 text-[34px] md:text-[44px] font-bold tracking-tight">Step-by-step replay</h1>
+      <p className="mb-8 text-[17px]" style={{ color: 'var(--mut)' }}>Listen to the caller, then step through each stage to see exactly what it received and returned.</p>
 
-      <section className="border border-neutral-200 bg-white rounded-sm p-4 mb-6">
-        <p className="font-mono text-xs uppercase tracking-widest text-neutral-500 mb-2 flex items-center gap-2">
-          <PlayIcon size={14} /> Input audio
-        </p>
+      <section className="bg-white rounded-[18px] p-6 mb-5" style={card}>
+        <p className="text-[19px] font-semibold tracking-tight mb-3 flex items-center gap-2"><PlayIcon size={16} /> What the caller said</p>
         <audio controls src={api.audioUrl(id!, 'input')} className="w-full" />
       </section>
 
-      <div className="flex gap-2 mb-6 flex-wrap">
+      <div className="inline-flex gap-0.5 p-[3px] mb-5 rounded-[11px] flex-wrap" style={{ background: 'rgba(0,0,0,.06)' }}>
         {stages.map((s: any, i: number) => (
           <button
-            key={s.id}
+            key={s.id ?? i}
             onClick={() => setStep(i)}
-            className={`px-3 py-1 text-xs rounded-sm border ${
-              i === step ? 'border-neutral-800 bg-neutral-800 text-white' : 'border-neutral-300 hover:bg-neutral-50'
-            }`}
+            className="px-4 py-1.5 text-sm font-medium rounded-lg transition-shadow"
+            style={i === step ? { background: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,.12)' } : undefined}
           >
-            {i + 1}. {s.stage}
+            {i + 1}. {NAME[s.stage] ?? s.stage}
           </button>
         ))}
       </div>
       {cur && (
-        <div className="border border-neutral-200 bg-white p-4 rounded-sm">
-          <p className="font-mono text-xs text-neutral-500 mb-2">
-            {cur.stage} · {cur.provider ?? '-'} · {cur.duration_ms}ms · {cur.status}
+        <div className="bg-white rounded-[18px] p-6" style={card}>
+          <p className="text-sm mb-3" style={{ color: 'var(--mut)' }}>
+            {NAME[cur.stage] ?? cur.stage} · {cur.provider ?? '—'} · {(cur.duration_ms / 1000).toFixed(2)}s · {cur.status === 'ok' ? 'Success' : cur.status}
           </p>
-          <pre className="text-xs bg-neutral-50 p-3 rounded-sm overflow-auto">
+          <pre className="text-xs p-4 rounded-xl overflow-auto font-mono" style={{ background: '#f5f5f7' }}>
             {JSON.stringify(cur.raw_meta, null, 2)}
           </pre>
         </div>
