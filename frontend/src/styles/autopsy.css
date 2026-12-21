@@ -1,0 +1,43 @@
+/* The autopsy look on the app pages: anatomical drawings, a pulse line, stamps, and the phone layout. */
+.ca-mark{width:24px;height:24px;flex:none}
+.ca-nav svg{display:none}
+:is(.pc-root.pc-root,.ap-root.ap-root) .ca-nav .on{background:var(--accent);color:#fff}
+.ca-head{position:relative}
+.ca-head>:not(.ca-art){position:relative;z-index:1}
+.ca-head.ca-head>.ca-art{position:absolute;z-index:0;right:0;top:-34px;height:250px;width:auto;max-width:none;pointer-events:none;user-select:none;mix-blend-mode:multiply;filter:brightness(1.08);opacity:.7;
+  -webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent);mask-image:radial-gradient(closest-side,#000 62%,transparent)}
+.ca-head.ca-head>.ca-art.thin{right:60px}
+.ca-pulse{display:block;width:100%;height:26px;margin-top:18px;overflow:visible}
+.ca-pulse path{fill:none;stroke:var(--accent);stroke-width:1.6;vector-effect:non-scaling-stroke;opacity:.75;stroke-dasharray:1;animation:ca-draw 1.6s cubic-bezier(.4,0,.2,1)}
+@keyframes ca-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.ca-stamp{display:inline-block;flex:none;border:2px solid var(--accent);color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.06em;padding:4px 11px;transform:rotate(-4deg);white-space:nowrap}
+.ca-stamp.ok{border-color:var(--green);color:var(--green)}
+
+@media(max-width:640px){
+  .ca-head.ca-head>.ca-art{height:170px;top:-20px;right:-26px;opacity:.26}
+  .ca-pulse{height:18px;margin-top:14px}
+  :is(.pc-root.pc-root,.ap-root.ap-root){padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  /* a filter on the bar would trap the fixed menu inside it */
+  :is(.pc-root.pc-root .pc-topbar,.ap-root.ap-root .ap-topbar){-webkit-backdrop-filter:none;backdrop-filter:none;background:#fdfcf9;min-height:52px;flex-wrap:nowrap;padding-top:8px;padding-bottom:8px}
+  :is(.pc-root.pc-root,.ap-root.ap-root) .ca-nav{position:fixed;left:0;right:0;bottom:0;z-index:70;width:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:0;overflow:visible;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#fdfcf9;border-top:1px solid var(--line-2)}
+  :is(.pc-root.pc-root,.ap-root.ap-root) .ca-nav :is(a,.on){display:grid;justify-items:center;align-content:center;gap:3px;min-height:48px;padding:4px 0;border-radius:12px;font-size:11px;font-weight:500;color:var(--mute);background:none}
+  :is(.pc-root.pc-root,.ap-root.ap-root) .ca-nav .on{color:var(--accent);background:none;font-weight:600}
+  .ca-nav svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  /* a wide table scrolls inside its card */
+  .pc-panel:has(.pc-table){overflow-x:auto}
+  .pc-root.pc-root .pc-table :is(th,td){padding:10px 8px}
+  .pc-root.pc-root .pc-tabs{display:flex}
+  .pc-root.pc-root .pc-tabs button{flex:1 1 auto;padding:9px 8px;font-size:13.5px;line-height:1.2}
+  .pc-root.pc-root .pc-foot{flex-wrap:wrap;gap:4px 20px;margin-top:36px}
+  .pc-foot :is(a,span){padding:8px 0}
+  .pc-root.pc-root .pc-title,.ap-root.ap-root .ap-title{font-size:32px}
+  .ap-root.ap-root .ap-live{display:none}
+  .ap-root.ap-root .ap-steps{display:none}
+  .pc-root .bt-drop select{width:100%!important}
+  .pc-root .bt-talk button{max-width:92%}
+  .pc-root .bt-call{grid-template-columns:minmax(0,1fr)}
+  .pc-root .bt-call time{text-align:left}
+  .pc-root .bt-call small{white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){.ca-pulse path{animation:none}}

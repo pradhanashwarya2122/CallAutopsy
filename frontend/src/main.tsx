@@ -2,9 +2,10 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './styles/theme.css';
+import { startSession } from './lib/session';
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+startSession().finally(() => ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <App />
   </React.StrictMode>,
-);
+));

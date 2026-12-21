@@ -26,3 +26,18 @@ export function describeConfig(cfg) {
   if (cfg.ttsModel) parts.push(`${cfg.ttsModel} voice`);
   return parts.join(' · ') || 'Default setup';
 }
+
+// Problems found in a recording of the customer's own bot.
+export const BOT_ISSUES = {
+  misheard: 'Misheard the caller',
+  invented_answer: 'Made up an answer',
+  wrong_action: 'Did the wrong thing',
+  dead_air: 'Went silent',
+  repeated: 'Stuck in a loop',
+  talked_over: 'Talked over the caller',
+  reply_cut_off: 'Reply cut off',
+  connection_drop: 'Call dropped',
+  caller_gave_up: 'Caller gave up',
+};
+export const issueLabel = (t) => BOT_ISSUES[t] ?? t;
+export const clock = (s) => `${Math.floor((s || 0) / 60)}:${String(Math.floor((s || 0) % 60)).padStart(2, '0')}`;

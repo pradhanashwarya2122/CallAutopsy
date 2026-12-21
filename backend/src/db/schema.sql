@@ -142,3 +142,129 @@ CREATE TABLE IF NOT EXISTS ai_spend (
   cost_usd NUMERIC(12,6) NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS idx_ai_spend_at ON ai_spend (at DESC);
+
+-- ===== Bot-call checks, accounts, imports, alerts =====
+
+-- 'pipeline' = the built-in simulator; 'bot_call' = a recording of the customer's own bot, checked for what the bot did wrong.
+ALTER TABLE calls ADD COLUMN IF NOT EXISTS kind TEXT NOT NULL DEFAULT 'pipeline';
+ALTER TABLE calls ADD COLUMN IF NOT EXISTS title TEXT;
+ALTER TABLE calls ADD COLUMN IF NOT EXISTS bot_report JSONB;
+ALTER TABLE calls ADD COLUMN IF NOT EXISTS bot_options JSONB;
+ALTER TABLE calls ADD COLUMN IF NOT EXISTS error_message TEXT;
+CREATE INDEX IF NOT EXISTS idx_calls_owner_kind ON calls (owner_id, kind, started_at DESC);
+-- Only calls made after auto-expiry shipped get the default expiry. Older rows stay NULL and are kept until their
+-- workspace chooses an expiry itself, so a deploy never deletes data nobody was warned about.
+ALTER TABLE calls ADD COLUMN IF NOT EXISTS auto_expires BOOLEAN;
+ALTER TABLE calls ALTER COLUMN auto_expires SET DEFAULT TRUE;
+
+CREATE TABLE IF NOT EXISTS audio_blobs (
+  call_id UUID NOT NULL REFERENCES calls(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  content_type TEXT NOT NULL,
+  bytes BYTEA NOT NULL,
+  size INTEGER NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (call_id, kind)
+);
+
+CREATE TABLE IF NOT EXISTS app_secrets (
+  name TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS users (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email TEXT NOT NULL UNIQUE,
+  name TEXT,
+  password_hash TEXT NOT NULL,
+  email_verified_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions (user_id);
+CREATE TABLE IF NOT EXISTS email_tokens (
+  token_hash TEXT PRIMARY KEY,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  purpose TEXT NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL
+);
+
+-- A row here means the workspace belongs to an account: its id alone no longer opens it.
+CREATE TABLE IF NOT EXISTS workspaces (
+  id UUID PRIMARY KEY,
+  name TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS memberships (
+  workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  role TEXT NOT NULL CHECK (role IN ('owner','member')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (workspace_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_memberships_user ON memberships (user_id);
+CREATE TABLE IF NOT EXISTS invites (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+  email TEXT NOT NULL,
+  role TEXT NOT NULL CHECK (role IN ('owner','member')),
+  token_hash TEXT NOT NULL UNIQUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  expires_at TIMESTAMPTZ NOT NULL
+);
+CREATE TABLE IF NOT EXISTS api_keys (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  prefix TEXT NOT NULL,
+  key_hash TEXT NOT NULL UNIQUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_used_at TIMESTAMPTZ
+);
+CREATE TABLE IF NOT EXISTS integrations (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+  provider TEXT NOT NULL CHECK (provider IN ('twilio','vapi','retell')),
+  hook_token TEXT NOT NULL UNIQUE,
+  credentials TEXT NOT NULL, -- AES-256-GCM
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  last_event_at TIMESTAMPTZ,
+  last_error TEXT,
+  imported_count INTEGER NOT NULL DEFAULT 0,
+  UNIQUE (workspace_id, provider)
+);
+
+-- What the customer's bot is allowed to say. owner_id is a workspace id, claimed or anonymous.
+CREATE TABLE IF NOT EXISTS company_facts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  owner_id UUID NOT NULL,
+  title TEXT NOT NULL,
+  content TEXT NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_company_facts_owner ON company_facts (owner_id);
+
+CREATE TABLE IF NOT EXISTS workspace_settings (
+  owner_id UUID PRIMARY KEY,
+  retention_days INTEGER, -- NULL = server default for new calls; 0 = keep until deleted
+  slack_webhook TEXT,     -- AES-256-GCM
+  alert_slack BOOLEAN NOT NULL DEFAULT FALSE,
+  alert_email BOOLEAN NOT NULL DEFAULT FALSE,
+  weekly_summary BOOLEAN NOT NULL DEFAULT FALSE,
+  last_weekly_at TIMESTAMPTZ
+);
+CREATE TABLE IF NOT EXISTS alert_log (
+  id BIGSERIAL PRIMARY KEY,
+  owner_id UUID NOT NULL,
+  at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  kind TEXT NOT NULL,
+  channel TEXT NOT NULL,
+  ok BOOLEAN NOT NULL,
+  detail TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_alert_log_owner ON alert_log (owner_id, at DESC);

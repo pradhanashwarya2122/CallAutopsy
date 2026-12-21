@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { api, ApiError } from '../lib/api';
 import { useLiveCallFeed } from '../hooks/useLiveCallFeed';
 import PageChrome from '../components/PageChrome';
+import AlertSettings from '../components/AlertSettings';
 import { REFERENCE } from '../lib/reference';
 
 /* ============================================================
@@ -118,7 +119,7 @@ function SLASettings() {
   return (
     <div>
       <p className="pc-sub" style={{ marginBottom: 18 }}>
-        Set the failure-rate threshold for your own calls and watch how they are doing. A breach needs at least 5 finished calls inside the window.
+        Set the failure-rate threshold for your own calls and watch how they are doing. A breach needs at least 5 finished calls inside the window. Once you check calls from your own bot, only those count here.
       </p>
 
       <div className="pc-panel pc-section" style={breached ? { borderColor: 'var(--red-line)', background: 'rgba(251,217,211,.4)' } : {}}>
@@ -169,12 +170,7 @@ function SLASettings() {
         </div>
       </div>
 
-      <div className="pc-panel pc-section">
-        <p className="pc-h">Alerting</p>
-        <p className="pc-sub" style={{ marginBottom: 12 }}>
-          A breach is recorded once per 15 minutes. Discord alerting is an operator feature and is off on the public demo.
-        </p>
-      </div>
+      <AlertSettings />
 
       <div className="pc-panel pc-section">
         <p className="pc-h">Breach history</p>
@@ -292,7 +288,7 @@ function Healing() {
           <div className="pc-panel">
             <p className="pc-sub">
               {suggestions.length === 0
-                ? `No suggestions yet. Run a few calls with "Simulate a failure" on the Diagnose page (${threshold}+ of the same type), then generate.`
+                ? `No suggestions yet. Run a few calls with "Simulate a failure" in the Simulator (${threshold}+ of the same type), then generate.`
                 : 'All suggestions dismissed.'}
             </p>
           </div>

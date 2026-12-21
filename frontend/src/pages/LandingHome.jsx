@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import HERO_IMG from '../assets/hero-pipeline.webp';
 import IMG_AIRWAY from '../assets/head-airway.webp';
 import IMG_TAX from '../assets/bg-taxonomy.webp';
@@ -7,18 +7,18 @@ import IMG_BRAIN from '../assets/bg-brain.webp';
 import IMG_SPINE from '../assets/bg-spine.webp';
 import IMG_LARYNX from '../assets/bg-larynx.webp';
 import IMG_LUNGS from '../assets/bg-lungs.webp';
+import { CONTACT_EMAIL, CONTACT_LINK, CONTACT_NAME } from '../lib/contact';
 import { AB, RECORDED } from '../lib/landingData.js';
 
-// Native landing page (the /landing.html iframe is no longer used).
-// Every CTA routes to /app. Every figure is measured on the live pipeline: the per-fault values in F are medians of injected runs
+// Landing page. Every figure is measured on the live pipeline: the per-fault values in F are medians of injected runs
 // (n is shown on the card), the A/B and recorded-run figures come from lib/landingData.js, measured 2026-09-30.
 
 const NAV = [
-  { id: 'product', label: 'Autopsy' },
-  { id: 'features', label: 'Failures' },
+  { id: 'check', label: 'Check a call' },
+  { id: 'product', label: 'Simulator' },
   { id: 'evidence', label: 'Evidence' },
   { id: 'use-cases', label: 'Compare' },
-  { id: 'case-studies', label: 'Cases' },
+  { id: 'everything', label: 'Features' },
 ];
 const STG = ['STT', 'LLM', 'TTS'];
 const PROV = ['Deepgram', 'OpenAI', 'OpenAI'];
@@ -71,18 +71,41 @@ const STUDIES = [
   { t: 'Timeout autopsy', d: 'Delay a stage past its limit and use the timings to see which stage gave out first.', m: 'LLM 12.0 s against an 8 s limit (median of 30 runs)' },
 ];
 
+// What the bot-call check listens for (backend/src/botcheck).
+const NINE = [
+  ['Misheard the caller', 'Wrong number, name or date.'],
+  ['Made up an answer', 'A price or policy your own facts contradict.'],
+  ['Did the wrong thing', 'Cancelled when asked to pause.'],
+  ['Went silent', 'Timed to a tenth of a second.'],
+  ['Stuck in a loop', 'The same question, again and again.'],
+  ['Talked over the caller', 'Kept going when the caller spoke up.'],
+  ['Cut off, dropped, or given up on', 'Half a reply, a lost line, a caller who left.'],
+];
+
+const FEATURES = [
+  ['Company facts', 'Paste your policies, prices and FAQ. Answers are checked against them, with both shown side by side.', '/bot?tab=facts'],
+  ['Automatic import', 'Connect Twilio, Vapi or Retell and every finished call is checked by itself.', '/bot?tab=import'],
+  ['API', 'Send a file or a link from your own system and read the report back.', '/bot?tab=import'],
+  ['Alerts', 'A Slack or email message when a call goes badly, and a summary every Monday.', '/ops'],
+  ['Teams', 'Invite colleagues to a shared workspace, as owners or members.', '/account'],
+  ['Your data, your call', 'Calls expire after 90 days by default. Delete one, or everything, whenever you like.', '/privacy'],
+  ['Outage drills', 'Knock the main speech service offline and watch the backup take over.', '/ops?tab=queue'],
+  ['Suggested fixes', 'When the same failure keeps coming back, get one concrete change to try.', '/ops?tab=healing'],
+  ['Measured accuracy', 'Known faults go in, and you see how often the simulator names the right one.', '/analyze'],
+];
+
 const CSS = `
-.lp{--paper:#F8F5EF;--tan:#f3ecdc;--line:#e3d9c7;--ink:#141210;--mut:#6b6357;--red:#d0161c;--ok:#2f6b4f;font-family:'Newsreader',Georgia,serif;color:var(--ink);background:var(--paper);min-height:100vh}
+.lp{--paper:#f6f3eb;--tan:#f7f4ed;--line:#e3d9c7;--ink:#141210;--mut:#6b6357;--red:#d0161c;--ok:#2f6b4f;font-family:var(--f);color:var(--ink);background:var(--paper);min-height:100vh}
 .lp *{box-sizing:border-box}
-.lp .mono,.lp .m{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.lp .mono,.lp .m{font-family:var(--f)}
 .lp .nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:24px;height:64px;padding:0 clamp(16px,3vw,48px);background:rgba(248,245,239,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
 .lp .brand{display:flex;align-items:baseline;gap:16px;background:none;border:0;padding:0;cursor:pointer;color:var(--ink);font-family:inherit}
 .lp .brand b{font-size:24px;font-weight:700;letter-spacing:-.02em}
-.lp .brand span{font:11px 'IBM Plex Mono',monospace;letter-spacing:.06em;color:var(--red)}
+.lp .brand span{font:11px var(--f);letter-spacing:.06em;color:var(--red)}
 .lp .links{display:flex;align-items:center;gap:28px}
 .lp .links a{font-size:17px;color:var(--ink);text-decoration:none;padding:4px 0;border-bottom:2px solid transparent;transition:border-color .15s,color .15s}
 .lp .links a:hover{color:var(--red);border-color:var(--red)}
-.lp .cta{font-family:'Newsreader',serif;font-size:17px;padding:10px 22px;background:#0d0c0b;color:#fff;border:1px solid #0d0c0b;border-radius:2px;cursor:pointer;text-decoration:none;display:inline-block;transition:background .15s,transform .1s}
+.lp .cta{font-family:var(--f);font-size:17px;padding:10px 22px;background:#1d1d1f;color:#fff;border:1px solid #1d1d1f;border-radius:2px;cursor:pointer;text-decoration:none;display:inline-block;transition:background .15s,transform .1s}
 .lp .cta:hover{background:var(--red);border-color:var(--red)}
 .lp .cta:active{transform:scale(.985)}
 .lp .cta.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
@@ -90,9 +113,9 @@ const CSS = `
 .lp a:focus-visible,.lp button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .lp .sec{padding:80px clamp(16px,6vw,96px);scroll-margin-top:64px}
 .lp .sec.alt{background:var(--tan)}
-.lp .lab{font:12.5px 'IBM Plex Mono',monospace;color:var(--red);margin:0 0 14px;letter-spacing:.05em}
+.lp .lab{font:12.5px var(--f);color:var(--red);margin:0 0 14px;letter-spacing:.05em}
 .lp h2{font-size:clamp(34px,4.4vw,58px);font-weight:600;letter-spacing:-.035em;line-height:1.04;margin:0 0 16px;max-width:15em}
-.lp .lede{font-size:21px;color:#4a443b;max-width:34em;margin:0 0 44px;line-height:1.5}
+.lp .lede{font-size:21px;color:#424245;max-width:34em;margin:0 0 44px;line-height:1.5}
 .lp .cols{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
 
 /* trace divider */
@@ -100,7 +123,7 @@ const CSS = `
 .lp .trace svg{width:100%;height:100%;display:block}
 .lp .trace path{fill:none;stroke:var(--ink);stroke-width:1.2;vector-effect:non-scaling-stroke}
 .lp .trace .cut{stroke:var(--red);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
-.lp .trace span{position:absolute;top:4px;margin-left:8px;font:10.5px 'IBM Plex Mono',monospace;color:var(--red);background:var(--paper);padding:0 4px;white-space:nowrap}
+.lp .trace span{position:absolute;top:4px;margin-left:8px;font:10.5px var(--f);color:var(--red);background:var(--paper);padding:0 4px;white-space:nowrap}
 
 /* hero */
 .lp .hero{--H:clamp(700px,54vw,820px);position:relative;min-height:var(--H);display:flex;align-items:center;padding:56px clamp(16px,6vw,96px);overflow:hidden;background:var(--paper)}
@@ -114,7 +137,7 @@ const CSS = `
 .lp .sg.halo{stroke:#fff;stroke-width:11;opacity:.85}
 .lp .sg.on{stroke:var(--ink);stroke-width:4}.lp .sg.on.ok{stroke:var(--ok)}.lp .sg.on.bad{stroke:var(--red)}
 .lp .nd .core{fill:var(--paper);stroke:var(--ink);stroke-width:3}
-.lp .nd text{font:600 15px 'IBM Plex Mono',monospace;fill:var(--ink)}
+.lp .nd text{font:600 15px var(--f);fill:var(--ink)}
 .lp .nd rect{fill:var(--paper);stroke:var(--ink);stroke-width:1}
 .lp .nd.ok .core{stroke:var(--ok);fill:#e6f0ea}.lp .nd.ok text{fill:var(--ok)}.lp .nd.ok rect{stroke:var(--ok)}
 .lp .nd.fail .core{stroke:var(--red);fill:#fce4e0}.lp .nd.fail text{fill:var(--red)}.lp .nd.fail rect{stroke:var(--red)}
@@ -129,18 +152,18 @@ const CSS = `
 .lp .copy{position:relative;z-index:2;max-width:min(540px,44vw)}
 .lp .hero h1{font-size:clamp(42px,4.6vw,72px);font-weight:600;letter-spacing:-.045em;line-height:.98;margin:0 0 26px}
 .lp .hero h1 em{font-style:italic;font-weight:400;letter-spacing:-.03em;color:var(--red)}
-.lp .hero .sub{font-size:21px;line-height:1.5;color:#4a443b;max-width:30em;margin:0 0 30px}
+.lp .hero .sub{font-size:21px;line-height:1.5;color:#424245;max-width:30em;margin:0 0 30px}
 .lp .btns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:36px}
 .lp .facts{display:flex;flex-wrap:wrap}
 .lp .facts div{padding:0 22px;border-left:1px solid var(--ink)}.lp .facts div:first-child{padding-left:0;border-left:0}
 .lp .facts b{display:block;font-size:30px;letter-spacing:-.02em}
-.lp .facts span{font:11.5px 'IBM Plex Mono',monospace;color:var(--mut)}
+.lp .facts span{font:11.5px var(--f);color:var(--mut)}
 .lp .wave{display:flex;gap:2px;align-items:center}
 .lp .wave i{flex:1;height:var(--h);background:var(--ink);animation:wv 1s ease-in-out infinite;animation-delay:var(--d)}
 @keyframes wv{50%{transform:scaleY(.3)}}
 
 /* hero case (light, printed-report look) */
-.lp .case{position:absolute;z-index:2;right:clamp(16px,4vw,64px);top:50%;translate:0 -50%;width:min(420px,34vw);min-width:350px;background:#fdfbf6;color:var(--ink);border:1px solid #cfc3aa;box-shadow:0 26px 44px -30px rgba(60,45,20,.6);font-family:'IBM Plex Mono',monospace;transition:border-color .3s}
+.lp .case{position:absolute;z-index:2;right:clamp(16px,4vw,64px);top:50%;translate:0 -50%;width:min(420px,34vw);min-width:350px;background:#fdfbf6;color:var(--ink);border:1px solid #cfc3aa;box-shadow:0 26px 44px -30px rgba(60,45,20,.6);font-family:var(--f);transition:border-color .3s}
 .lp .case.bad{border-color:#d9a9a4}
 .lp .case.hit .cbody{animation:hit .4s}
 @keyframes hit{25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
@@ -157,25 +180,25 @@ const CSS = `
 .lp .tk{height:27px;font-size:12px}
 .lp .tk .tn,.lp .tk .ts{color:var(--mut)}.lp .tk .ts{text-align:right}
 .lp .tk.ok .ts{color:var(--ok)}.lp .tk.fail .ts{color:var(--red)}.lp .tk.skip{opacity:.4}
-.lp .tb{position:relative;height:12px;background:repeating-linear-gradient(90deg,#d8cdb6 0 1px,transparent 1px 27.78%),#f3ecdc}
+.lp .tb{position:relative;height:12px;background:repeating-linear-gradient(90deg,#d8cdb6 0 1px,transparent 1px 27.78%),#f7f4ed}
 .lp .tb i{position:absolute;top:0;bottom:0;background:var(--ink);transition:width .4s}
 .lp .tk.ok .tb i{background:var(--ok)}
 .lp .tk.run .tb i:after,.lp .tk.fail .tb i:after{content:'';position:absolute;right:-1px;top:-3px;bottom:-3px;width:2px;background:var(--red)}
 .lp .tk.fail .tb i{background:repeating-linear-gradient(45deg,var(--red) 0 3px,#fce4e0 3px 7px);background-size:9.9px 9.9px;animation:hz .5s linear infinite}
 @keyframes hz{to{background-position:9.9px 0}}
-.lp .axis{font-size:10px;color:#8a7350}.lp .axis div{position:relative;height:14px}.lp .axis em{position:absolute;font-style:normal}
+.lp .axis{font-size:10px;color:#a1a1a6}.lp .axis div{position:relative;height:14px}.lp .axis em{position:absolute;font-style:normal}
 .lp .evd{position:relative;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);min-height:98px}
-.lp .evd h6{margin:0 0 4px;font:400 10px 'IBM Plex Mono',monospace;color:#8a7350;letter-spacing:.08em;text-transform:uppercase}
+.lp .evd h6{margin:0 0 4px;font:400 10px var(--f);color:#a1a1a6;letter-spacing:.08em;text-transform:none}
 .lp .evd p{display:flex;gap:8px;margin:0;padding:4px 0;border-bottom:1px dashed var(--line);font-size:12px;line-height:1.35;color:#3b352d;opacity:0;transform:translateY(4px);transition:opacity .35s,transform .35s}
 .lp .evd p.on{opacity:1;transform:none}.lp .evd p b{flex:none;font-weight:500;color:var(--red)}
-.lp .stamp{position:absolute;right:0;top:2px;border:2px solid var(--red);color:var(--red);padding:1px 9px;font:600 11.5px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;rotate:-4deg;mix-blend-mode:multiply;animation:stp .28s cubic-bezier(.2,1.5,.4,1)}
+.lp .stamp{position:absolute;right:0;top:2px;border:2px solid var(--red);color:var(--red);padding:1px 9px;font:600 11.5px var(--f);letter-spacing:.14em;text-transform:none;rotate:-4deg;mix-blend-mode:multiply;animation:stp .28s cubic-bezier(.2,1.5,.4,1)}
 @keyframes stp{from{scale:1.8;opacity:0}}
 .lp .vd{margin-top:10px;background:#fce4e0;border:1px solid #f3c3bc;padding:10px 12px;min-height:126px;opacity:0;transition:opacity .4s}.lp .vd.on{opacity:1}
-.lp .vd small{display:block;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:#a12a26}
+.lp .vd small{display:block;font-size:9.5px;letter-spacing:.08em;text-transform:none;color:#a12a26}
 .lp .vd .cod b{display:block;font-size:20px;font-weight:600;color:#B5261C;margin:2px 0 6px;min-height:26px}
 .lp .meter{display:flex;gap:2px;margin-bottom:8px}.lp .meter i{flex:1;height:8px;background:#f0c9c3}.lp .meter i.on{background:var(--red)}
 .lp .lf{display:flex;align-items:baseline;font-size:12px;color:#7d2419;line-height:1.7}.lp .lf i{flex:1;border-bottom:1px dotted #c98d86;margin:0 6px}.lp .lf b{font-weight:500;color:#B5261C}
-.lp .cfoot{display:flex;justify-content:space-between;padding:7px 16px;border-top:1px solid var(--line);font-size:10px;color:#8a7350}
+.lp .cfoot{display:flex;justify-content:space-between;padding:7px 16px;border-top:1px solid var(--line);font-size:10px;color:#a1a1a6}
 
 /* anatomical background art */
 .lp .sec,.lp .con{position:relative;overflow:hidden}
@@ -192,41 +215,41 @@ const CSS = `
 .lp .tax button{all:unset;box-sizing:border-box;cursor:pointer;padding:20px 20px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-height:150px;transition:background .15s}
 .lp .tax button:hover{background:#fbf7ee}
 .lp .tax button:focus-visible{outline:2px solid var(--red);outline-offset:-2px}
-.lp .tax .top{display:flex;justify-content:space-between;font:11px 'IBM Plex Mono',monospace;color:var(--mut)}
+.lp .tax .top{display:flex;justify-content:space-between;font:11px var(--f);color:var(--mut)}
 .lp .tax h3{font-size:23px;font-weight:600;margin:6px 0 0;letter-spacing:-.01em}
-.lp .tax .x{font:12.5px 'IBM Plex Mono',monospace;color:var(--red)}
+.lp .tax .x{font:12.5px var(--f);color:var(--red)}
 .lp .tax .cf{margin-top:auto;height:3px;background:var(--line)}.lp .tax .cf i{display:block;height:100%;background:var(--ink)}
 .lp .tax .note{display:flex;align-items:center;font-size:17px;color:var(--mut);padding:20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);grid-column:span 1}
 
 /* walkthrough */
 .lp .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
-.lp .chip{font:12px 'IBM Plex Mono',monospace;padding:6px 11px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;transition:background .15s,color .15s}
+.lp .chip{font:12px var(--f);padding:6px 11px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;transition:background .15s,color .15s}
 .lp .chip.on{background:var(--red);border-color:var(--red);color:#fff}
 .lp .chip:hover:not(.on){background:var(--ink);color:#fff}
 .lp .stp{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:14px;width:100%;padding:14px 0 14px 16px;border-left:2px solid var(--line);opacity:.55;transition:opacity .2s,border-color .2s}
 .lp .stp.on{opacity:1;border-color:var(--red)}
 .lp .stp:focus-visible{outline:2px solid var(--red)}
-.lp .stp .n{flex:none;width:32px;height:32px;border-radius:50%;background:#1a1815;color:#fff;display:grid;place-items:center;font:13px 'IBM Plex Mono',monospace}
+.lp .stp .n{flex:none;width:32px;height:32px;border-radius:50%;background:#1a1815;color:#fff;display:grid;place-items:center;font:13px var(--f)}
 .lp .stp.on .n{background:#8F1414}
 .lp .stp h4{font-size:19px;font-weight:600;margin:4px 0 2px}
-.lp .stp p{font-size:15px;color:#4a443b;margin:0}
+.lp .stp p{font-size:15px;color:#424245;margin:0}
 .lp .rep{background:#fbf9f4;border:1px solid #d9cfba;box-shadow:0 20px 40px -26px rgba(60,45,20,.4);min-height:430px}
-.lp .rep .bar{display:flex;justify-content:space-between;padding:10px 18px;background:#0d0c0b;color:#e9e2d2;font:11.5px 'IBM Plex Mono',monospace}
+.lp .rep .bar{display:flex;justify-content:space-between;padding:10px 18px;background:#1d1d1f;color:#f7f4ed;font:11.5px var(--f)}
 .lp .rep .bar i{font-style:normal;color:#ff6b62}
 .lp .rep .body{padding:20px 22px}
-.lp .rep .row{display:grid;grid-template-columns:44px 1fr 90px;gap:12px;align-items:center;margin-bottom:14px;font:13px 'IBM Plex Mono',monospace}
+.lp .rep .row{display:grid;grid-template-columns:44px 1fr 90px;gap:12px;align-items:center;margin-bottom:14px;font:13px var(--f)}
 .lp .rep .row em{font-style:normal;text-align:right;color:var(--mut)}
 .lp .pb{height:9px;background:var(--line);position:relative}
 .lp .pb i{position:absolute;inset:0 auto 0 0;width:0;background:var(--ok);animation:fill var(--dur,1.4s) ease-out forwards;animation-delay:var(--dl,0s)}
 .lp .pb i.bad{background:var(--red)}
 @keyframes fill{to{width:var(--to,100%)}}
 .lp .segs{display:flex;gap:3px;margin:8px 0 22px}.lp .segs i{flex:1;height:12px;background:var(--line)}.lp .segs i.on{background:var(--red)}
-.lp .rep h5{font:11px 'IBM Plex Mono',monospace;color:var(--mut);margin:0 0 6px;font-weight:400;letter-spacing:.06em;text-transform:uppercase}
+.lp .rep h5{font:11px var(--f);color:var(--mut);margin:0 0 6px;font-weight:400;letter-spacing:.06em;text-transform:none}
 .lp .rep .big{font-size:26px;font-weight:600;letter-spacing:-.015em;margin:0 0 4px}
 .lp .rep ul{margin:0 0 16px;padding-left:18px;font-size:15.5px;line-height:1.5;color:#3b352d}
 .lp .rep .kv{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);margin-bottom:16px}
 .lp .rep .kv div{padding:8px 12px;border-left:1px solid var(--line)}.lp .rep .kv div:first-child{border-left:0}
-.lp .rep .kv b{display:block;font:500 15px 'IBM Plex Mono',monospace;color:#B5261C}
+.lp .rep .kv b{display:block;font:500 15px var(--f);color:#B5261C}
 .lp .rep .rec{border-left:3px solid var(--ok);background:#eef3ee;padding:9px 12px;font-size:15.5px}
 
 /* evidence chain */
@@ -237,7 +260,7 @@ const CSS = `
 .lp .chain.seen .ev{opacity:1}
 .lp .ev:before{content:'';position:absolute;left:-40px;top:3px;width:12px;height:12px;border:2px solid var(--red);background:var(--paper);border-radius:50%}
 .lp .ev.last:before{background:var(--red)}
-.lp .ev small{font:11.5px 'IBM Plex Mono',monospace;color:var(--red)}
+.lp .ev small{font:11.5px var(--f);color:var(--red)}
 .lp .ev p{margin:2px 0 0;font-size:18px;line-height:1.4;max-width:520px}
 .lp .ev.last p{font-weight:600}
 
@@ -245,48 +268,48 @@ const CSS = `
 .lp .ba{border:1px solid var(--ink);background:#fbf9f4}
 .lp .ba>div{padding:20px 22px}
 .lp .ba>div+div{border-top:1px solid var(--ink);background:#fce4e0}
-.lp .ba h5{font:11px 'IBM Plex Mono',monospace;margin:0 0 12px;font-weight:400;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.lp .ba h5{font:11px var(--f);margin:0 0 12px;font-weight:400;color:var(--mut);letter-spacing:.06em;text-transform:none}
 .lp .ba ol{list-style:none;margin:0;padding:0}
-.lp .ba li{font:13px 'IBM Plex Mono',monospace;padding:6px 0;border-bottom:1px dashed var(--line);color:var(--mut);display:flex;justify-content:space-between}
+.lp .ba li{font:13px var(--f);padding:6px 0;border-bottom:1px dashed var(--line);color:var(--mut);display:flex;justify-content:space-between}
 .lp .ba li:last-child{border:0;color:var(--red)}
-.lp .ba .res b{font:600 18px 'IBM Plex Mono',monospace;color:#B5261C;display:block;margin-bottom:4px}
-.lp .ba .res span{font:12.5px 'IBM Plex Mono',monospace;color:#7d2419}
+.lp .ba .res b{font:600 18px var(--f);color:#B5261C;display:block;margin-bottom:4px}
+.lp .ba .res span{font:12.5px var(--f);color:#7d2419}
 
 /* battle */
 .lp .bt{display:grid;grid-template-columns:120px 1fr 1fr;gap:10px 18px;align-items:center;margin-bottom:28px}
-.lp .bt .h{font:11.5px 'IBM Plex Mono',monospace;color:var(--mut)}
-.lp .bt .k{font:12.5px 'IBM Plex Mono',monospace}
+.lp .bt .h{font:11.5px var(--f);color:var(--mut)}
+.lp .bt .k{font:12.5px var(--f)}
 .lp .bt .b{height:28px;background:rgba(20,18,16,.06);position:relative}
 .lp .bt .b i{position:absolute;inset:0 auto 0 0;width:0;background:var(--ink);transition:width 1.3s cubic-bezier(.2,.7,.2,1)}
-.lp .bt .b.r i{background:#8a7350}
-.lp .bt .b em{position:absolute;left:8px;top:0;line-height:28px;font:500 12.5px 'IBM Plex Mono',monospace;font-style:normal;color:#fff;mix-blend-mode:normal;text-shadow:0 0 3px rgba(0,0,0,.4)}
+.lp .bt .b.r i{background:#a1a1a6}
+.lp .bt .b em{position:absolute;left:8px;top:0;line-height:28px;font:500 12.5px var(--f);font-style:normal;color:#fff;mix-blend-mode:normal;text-shadow:0 0 3px rgba(0,0,0,.4)}
 .lp .seen .bt .b i{width:var(--w)}
 .lp .uc{display:grid;grid-template-columns:repeat(4,1fr);margin-top:48px;border-top:1px solid var(--ink)}
 .lp .uc div{padding:16px 20px 0 0;margin-right:20px}
 .lp .uc div+div{border-left:1px solid var(--line);padding-left:20px}
-.lp .uc h3{font-size:20px;margin:0 0 4px;font-weight:600}.lp .uc p{font-size:15.5px;margin:0;color:#4a443b;line-height:1.45}
+.lp .uc h3{font-size:20px;margin:0 0 4px;font-weight:600}.lp .uc p{font-size:15.5px;margin:0;color:#424245;line-height:1.45}
 
 /* console */
-.lp .con{background:#0d0c0b;color:#e9e2d2;padding:64px clamp(16px,6vw,96px)}
+.lp .con{background:#1d1d1f;color:#f7f4ed;padding:64px clamp(16px,6vw,96px)}
 .lp .con h2{color:#fff}
-.lp .con .live{display:flex;justify-content:space-between;font:12px 'IBM Plex Mono',monospace;color:#9c9484;border-bottom:1px solid #2b2925;padding-bottom:10px;margin-top:28px}
+.lp .con .live{display:flex;justify-content:space-between;font:12px var(--f);color:#a1a1a6;border-bottom:1px solid #3a3a3c;padding-bottom:10px;margin-top:28px}
 .lp .con .live b{font-weight:400;color:#ff6b62}.lp .con .live b:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff6b62;margin-right:8px;animation:pl 1.4s infinite}
 @keyframes pl{50%{opacity:.25}}
-.lp .lg{display:grid;grid-template-columns:90px 130px 1fr 90px 90px;gap:12px;padding:10px 0;border-bottom:1px solid #1c1a17;font:13px 'IBM Plex Mono',monospace;animation:in .5s}
+.lp .lg{display:grid;grid-template-columns:90px 130px 1fr 90px 90px;gap:12px;padding:10px 0;border-bottom:1px solid #2c2c2e;font:13px var(--f);animation:in .5s}
 @keyframes in{from{background:#2a1512;transform:translateX(-8px)}}
-.lp .lg span:nth-child(1){color:#8b8578}.lp .lg span:nth-child(3){color:#ff8b83}.lp .lg span:nth-child(4),.lp .lg span:nth-child(5){text-align:right;color:#9c9484}
+.lp .lg span:nth-child(1){color:#8e8e93}.lp .lg span:nth-child(3){color:#ff8b83}.lp .lg span:nth-child(4),.lp .lg span:nth-child(5){text-align:right;color:#a1a1a6}
 
 /* cases */
 .lp .cs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink)}
 .lp .cs>div{padding:22px 26px 0 0;margin-right:26px;display:flex;flex-direction:column;gap:8px}
 .lp .cs>div+div{border-left:1px solid var(--line);padding-left:26px}
-.lp .cs h3{font-size:24px;font-weight:600;margin:0;letter-spacing:-.01em}.lp .cs p{font-size:17px;line-height:1.45;color:#4a443b;margin:0}
+.lp .cs h3{font-size:24px;font-weight:600;margin:0;letter-spacing:-.01em}.lp .cs p{font-size:17px;line-height:1.45;color:#424245;margin:0}
 .lp .cs .m{color:var(--red);font-size:13px;margin-top:auto;padding-top:8px}
 
 .lp .band{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:48px clamp(16px,6vw,96px);background:var(--red);color:#fff}
 .lp .band p{font-size:clamp(26px,3.4vw,40px);font-weight:700;letter-spacing:-.025em;margin:0}
-.lp .band .cta{background:#fff;color:#0d0c0b;border-color:#fff}.lp .band .cta:hover{background:#0d0c0b;color:#fff}
-.lp .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:20px clamp(16px,6vw,96px);font:13px 'IBM Plex Mono',monospace;color:var(--mut)}
+.lp .band .cta{background:#fff;color:#1d1d1f;border-color:#fff}.lp .band .cta:hover{background:#1d1d1f;color:#fff}
+.lp .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:20px clamp(16px,6vw,96px);font:13px var(--f);color:var(--mut)}
 
 /* typography + motion */
 .lp{font-size:18px;line-height:1.5;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-optical-sizing:auto}
@@ -317,24 +340,24 @@ const CSS = `
 /* before / after */
 .lp .ba2{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink)}
 .lp .bef,.lp .aft{padding:22px;min-height:350px;display:flex;flex-direction:column}
-.lp .aft{background:#0d0c0b;color:#f3ecdc}
-.lp .ba2 h5{margin:0 0 20px;font:400 11px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}.lp .aft h5{color:#9c9484}
+.lp .aft{background:#1d1d1f;color:#f7f4ed}
+.lp .ba2 h5{margin:0 0 20px;font:400 11px var(--f);letter-spacing:0;text-transform:none;color:var(--mut)}.lp .aft h5{color:#a1a1a6}
 .lp .bef ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.lp .bef li{display:flex;align-items:baseline;gap:10px;font:13px 'IBM Plex Mono',monospace;color:var(--mut)}
-.lp .bef li b{font:600 46px/1 'Newsreader',serif;letter-spacing:-.03em;color:#b3a993;min-width:1.6ch}
+.lp .bef li{display:flex;align-items:baseline;gap:10px;font:13px var(--f);color:var(--mut)}
+.lp .bef li b{font:600 46px/1 var(--f);letter-spacing:-.03em;color:#aeaeb2;min-width:1.6ch}
 .lp .bef li.q b{color:var(--red);font-size:64px}
-.lp .aft .one{font:600 58px/1 'Newsreader',serif;letter-spacing:-.04em}
-.lp .aft .cod{font:600 17px 'IBM Plex Mono',monospace;color:#ff6b62;margin:14px 0 12px;text-transform:uppercase}
-.lp .aft .m{margin:0;font:13.5px/1.75 'IBM Plex Mono',monospace;color:#d8cfbb}
-.lp .aft .tags{margin-top:auto;padding-top:18px;display:flex;flex-wrap:wrap;gap:4px 12px;font:12px 'IBM Plex Mono',monospace;color:#f3ecdc}
+.lp .aft .one{font:600 58px/1 var(--f);letter-spacing:-.04em}
+.lp .aft .cod{font:600 17px var(--f);color:#ff6b62;margin:14px 0 12px;text-transform:none}
+.lp .aft .m{margin:0;font:13.5px/1.75 var(--f);color:#d2d2d7}
+.lp .aft .tags{margin-top:auto;padding-top:18px;display:flex;flex-wrap:wrap;gap:4px 12px;font:12px var(--f);color:#f7f4ed}
 
 /* neutral trade-off note */
 .lp .trade{border:1px solid var(--ink);background:var(--paper);padding:20px 24px;max-width:560px}
-.lp .trade small{font:11px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--red)}
+.lp .trade small{font:11px var(--f);letter-spacing:0;text-transform:none;color:var(--red)}
 .lp .trade .tw{display:flex;gap:40px;margin:12px 0;flex-wrap:wrap}
-.lp .trade .tw span{font:12.5px 'IBM Plex Mono',monospace;color:var(--mut)}
-.lp .trade strong{display:block;font:600 42px/1 'Newsreader',serif;letter-spacing:-.03em;color:var(--ink)}
-.lp .trade p{margin:0;font-size:17px;line-height:1.45;color:#4a443b}
+.lp .trade .tw span{font:12.5px var(--f);color:var(--mut)}
+.lp .trade strong{display:block;font:600 42px/1 var(--f);letter-spacing:-.03em;color:var(--ink)}
+.lp .trade p{margin:0;font-size:17px;line-height:1.45;color:#424245}
 @media(max-width:560px){.lp .ba2{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.lp [data-rv],.lp [data-stag]>*,.lp .tax[data-stag]>button{opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important}.lp .trace svg,.lp .trace span{clip-path:none!important;opacity:1!important}.lp .lab:before{transform:none}}
 
@@ -345,7 +368,7 @@ const CSS = `
 .lp .cta{position:relative;isolation:isolate;overflow:hidden}
 .lp .cta:before{content:'';position:absolute;inset:0;z-index:-1;background:var(--red);transform:translateY(101%);transition:transform .5s cubic-bezier(.16,1,.3,1)}
 .lp .cta:hover:before{transform:none}
-.lp .cta:hover{background:#0d0c0b;border-color:var(--red)}
+.lp .cta:hover{background:#1d1d1f;border-color:var(--red)}
 .lp .cta.ghost:before{background:var(--ink)}.lp .cta.ghost:hover{background:transparent;color:#fff;border-color:var(--ink)}
 .lp .band .cta:before{display:none}
 .lp .tax .cf i{width:0;transition:width 1.6s cubic-bezier(.16,1,.3,1) calc(var(--d,0s) + .35s)}.lp .tax.in .cf i{width:var(--w)}
@@ -365,15 +388,15 @@ const CSS = `
 @media(max-width:1100px){
   .lp.lp .hero{display:flex;flex-direction:column;align-items:stretch;min-height:0;padding-top:56px}
   .lp.lp .hero .copy{order:1;max-width:680px}
-  .lp.lp .hero .case{order:2;margin:40px 0 0;width:min(520px,100%)}
-  .lp.lp .hero .art{order:3;margin-top:40px}
+  .lp.lp .hero .art{order:2;margin-top:28px}
+  .lp.lp .hero .case{order:3;margin:-34px 0 0;width:min(520px,100%)}
 }
 
-/* ===== Apple-style layer: system type, white and light-gray sections, blue accent, soft cards ===== */
-.lp.lp{--paper:#fff;--tan:#f5f5f7;--line:rgba(0,0,0,.08);--ink:#1d1d1f;--mut:#6e6e73;--accent:#0071e3;
+/* ===== Apple-style layer: system type, white and paper sections, one blood-red accent, soft cards ===== */
+.lp.lp{--paper:#fff;--tan:#f7f4ed;--line:rgba(0,0,0,.08);--ink:#1d1d1f;--mut:#6e6e73;--accent:#b3141d;
   font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter','Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .lp.lp .mono,.lp.lp .m{font-family:'SF Mono',ui-monospace,'JetBrains Mono',Menlo,Consolas,monospace}
-.lp.lp .nav{height:56px;background:rgba(251,251,253,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.lp.lp .nav{height:56px;background:rgba(253,251,247,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
 .lp.lp .nav:after{display:none}
 .lp.lp .brand b{font-size:19px;font-weight:600;letter-spacing:-.02em}
 .lp.lp .brand span{font-family:inherit;font-size:12px;letter-spacing:0;color:var(--mut)}
@@ -382,15 +405,15 @@ const CSS = `
 .lp.lp .links a:hover,.lp.lp .links a.on{color:var(--ink);background:rgba(0,0,0,.05);border:0}
 .lp.lp .cta{font-family:inherit;font-size:15px;font-weight:500;padding:11px 22px;border:0;border-radius:980px;background:var(--accent);color:#fff;letter-spacing:-.01em}
 .lp.lp .cta:before{display:none}
-.lp.lp .cta:hover{background:#0077ed;color:#fff}
+.lp.lp .cta:hover{background:#941018;color:#fff}
 .lp.lp .cta.ghost{background:rgba(0,0,0,.05);color:var(--ink)}
 .lp.lp .cta.ghost:hover{background:rgba(0,0,0,.09);color:var(--ink)}
 .lp.lp .nav .cta{padding:8px 16px;font-size:14px}
-.lp.lp a:focus-visible,.lp.lp button:focus-visible{outline:3px solid rgba(0,113,227,.45);outline-offset:2px;border-radius:10px}
+.lp.lp a:focus-visible,.lp.lp button:focus-visible{outline:3px solid rgba(179,20,29,.45);outline-offset:2px;border-radius:10px}
 .lp.lp h1,.lp.lp h2,.lp.lp h3{font-family:inherit;letter-spacing:-.035em}
 .lp.lp h2{font-weight:700}
 .lp.lp .hero h1{font-weight:700;letter-spacing:-.045em}
-.lp.lp .hero h1 em{font-style:normal;font-weight:700;color:var(--mut)}
+.lp.lp .hero h1 em{font-style:normal;font-weight:700;color:var(--accent)}
 .lp.lp .hero .sub,.lp.lp .lede{font-size:21px;color:var(--mut);letter-spacing:-.01em}
 .lp.lp .lab{font-family:inherit;font-size:14px;font-weight:600;letter-spacing:0;color:var(--accent)}
 .lp.lp .lab:before{display:none}
@@ -404,7 +427,7 @@ const CSS = `
 .lp.lp .hero:before{background:linear-gradient(90deg,#f6f3eb 0,#f6f3eb 34%,rgba(246,243,235,0) 60%)}
 .lp.lp .trace span{background:#fff}
 .lp.lp .sec{padding:96px clamp(20px,6vw,96px)}
-.lp.lp .bgart{opacity:.18!important}
+.lp.lp .bgart{opacity:.34!important}
 .lp.lp .case,.lp.lp .rep,.lp.lp .ba,.lp.lp .ba2,.lp.lp .cs>div,.lp.lp .uc div,.lp.lp .trade{border:0;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.06)}
 .lp.lp .sec.alt .case,.lp.lp .sec.alt .rep{background:#fff}
 .lp.lp .cs,.lp.lp .uc{gap:16px;border:0}
@@ -415,8 +438,9 @@ const CSS = `
 .lp.lp .tax button{border-radius:18px}
 .lp.lp .stp{border-radius:16px}
 .lp.lp .stp .n{font-family:inherit}
-.lp.lp .band{background:#f5f5f7;color:var(--ink)}
-.lp.lp .band .cta{background:var(--accent);color:#fff}
+.lp.lp .band{background:#8f1018;color:#fff}
+.lp.lp .band .cta{background:#fff;color:#8f1018}.lp.lp .band .cta:hover{background:#f6f3eb;color:#8f1018}
+.lp.lp .band small{display:block;margin-top:10px;font-size:17px;font-weight:400;letter-spacing:0;line-height:1.5}.lp.lp .band a{color:#fff;text-decoration:underline;text-underline-offset:3px}
 .lp.lp .foot{font-family:inherit;color:var(--mut)}
 .lp.lp .case{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',system-ui,sans-serif}
 .lp.lp .tb{background:#f2f2f4;border-radius:4px}
@@ -427,6 +451,69 @@ const CSS = `
 .lp.lp .vd{border:0;border-radius:12px}
 .lp.lp .tax .x,.lp.lp .tax .note,.lp.lp .ev small,.lp.lp .cs .m,.lp.lp .trade small{font-family:inherit}
 
+
+/* everything on the page speaks one typeface */
+.lp.lp{--f:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Segoe UI',system-ui,sans-serif}
+.lp.lp .ba2{overflow:hidden}
+.lp.lp .aft{background:#1d1d1f}
+.lp.lp .bt .b{border-radius:8px;overflow:hidden}
+.lp.lp .bt .b i{background:var(--accent)}.lp.lp .bt .b.r i{background:#57524a}
+.lp.lp .bt .b em{text-shadow:none;line-height:28px}
+.lp.lp .hero .facts{flex-wrap:nowrap}.lp.lp .hero .facts span{display:block;line-height:1.35}.lp.lp .hero .facts div{padding-right:16px}
+.lp.lp .aft .m,.lp.lp .lg,.lp.lp .clock{font-family:var(--f);font-variant-numeric:tabular-nums}
+.lp.lp .foot a{color:inherit}
+@media(min-width:821px) and (max-width:1100px){.lp.lp .hero .art{display:none}.lp.lp .hero{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;align-items:center;padding:72px 28px}.lp.lp .hero .case{margin:0;width:100%}}
+
+/* the problem */
+.lp .why{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin-top:44px}
+.lp .why h3{font-size:21px;font-weight:600;letter-spacing:-.02em;margin:0 0 8px}
+.lp .why p{margin:0;font-size:17px;line-height:1.5;color:var(--mut)}
+
+/* check a call: a real report */
+.lp .chk{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:start;margin-top:44px}
+.lp .chk .card{background:#fff;border-radius:22px;padding:28px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 16px 44px rgba(0,0,0,.08)}
+.lp .chk .tag{display:inline-block;background:#fbecea;color:#b3141d;font-size:13px;font-weight:600;border-radius:980px;padding:4px 11px}
+.lp .chk .card h3{font-size:26px;font-weight:700;letter-spacing:-.03em;margin:12px 0 18px}
+.lp .lanes{display:grid;grid-template-columns:48px 1fr;gap:6px 8px;align-items:center;font-size:13px;color:var(--mut);margin-bottom:22px}
+.lp .lanes div{position:relative;height:24px;border-radius:7px;background:rgba(0,0,0,.045)}
+.lp .lanes i{position:absolute;top:0;bottom:0;border-radius:5px;background:#b9b1a3}
+.lp .lanes .bot i{background:var(--ink)}.lp .lanes .bot i.bad{background:var(--accent)}
+.lp .said{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;margin:0;font-size:16px;line-height:1.45}
+.lp .said dt{color:var(--mut)}.lp .said dd{margin:0}
+.lp .nine{list-style:none;margin:0;padding:0}
+.lp .nine li{display:grid;gap:1px;padding:11px 0;border-top:1px solid var(--line);font-size:15px;color:var(--mut);line-height:1.4}
+.lp .nine li:first-child{border-top:0;padding-top:0}
+.lp .nine b{color:var(--ink);font-size:17px;font-weight:600;letter-spacing:-.01em}
+
+/* everything else */
+.lp .all{display:grid;grid-template-columns:repeat(3,1fr);gap:0 40px;margin-top:40px}
+.lp .all a{display:block;padding:22px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.lp .all h3{font-size:19px;font-weight:600;letter-spacing:-.02em;margin:0 0 5px}
+.lp .all a:hover h3{color:var(--accent)}
+.lp .all p{margin:0;font-size:16px;line-height:1.45;color:var(--mut)}
+@media(max-width:1000px){.lp .chk{grid-template-columns:1fr}.lp .all{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.lp .why,.lp .all{grid-template-columns:1fr;gap:0}.lp .why{gap:26px}.lp .chk .card{padding:20px}.lp .said{grid-template-columns:1fr;gap:2px}.lp .said dd{margin-bottom:12px}}
+
+@media(max-width:820px){
+  .lp.lp .hero{padding:36px 20px 40px}
+  .lp.lp .hero h1{font-size:44px}
+  .lp.lp .hero .sub,.lp.lp .lede{font-size:18px;line-height:1.45}
+  .lp.lp .hero .btns{display:grid;gap:10px}.lp.lp .hero .btns .cta{width:100%;justify-content:center;text-align:center;padding:14px 20px;font-size:17px}
+  .lp.lp .sec{padding:60px 20px}
+  .lp.lp h2{font-size:33px}
+  .lp.lp .bgart{opacity:.16!important}
+  .lp.lp .rep{min-height:0}
+  .lp.lp .cs>div,.lp.lp .uc div{padding:20px!important;border-bottom:0}
+  .lp.lp .chip{padding:9px 14px}
+  .lp.lp .band{padding:52px 20px}
+  .lp.lp .foot a{display:inline-block;padding:8px 0}
+}
+@media(max-width:560px){
+  .lp.lp .tax{grid-template-columns:1fr 1fr}
+  .lp.lp .tax button{min-height:128px;padding:14px;border-radius:0}
+  .lp.lp .tax h3{font-size:18px}
+  .lp.lp .tax .note{font-size:14px;padding:14px}
+}
 `;
 
 /* ---------- helpers ---------- */
@@ -520,7 +607,7 @@ function derive(T, f) {
   return { simT, starts, runEnd, failed, w, st, p, rate, animS };
 }
 
-function Hero({ enter }) {
+function Hero({ enter, check }) {
   const reduced = useReduced();
   const [i, setI] = useState(2);
   const [T, setT] = useState(0);
@@ -559,9 +646,9 @@ function Hero({ enter }) {
         <svg className="ov" viewBox="0 0 1536 1024">
           <defs>
             <linearGradient id="wash" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#F8F5EF" stopOpacity="0" />
-              <stop offset=".25" stopColor="#F8F5EF" stopOpacity=".78" />
-              <stop offset="1" stopColor="#F8F5EF" stopOpacity=".92" />
+              <stop offset="0" stopColor="#f6f3eb" stopOpacity="0" />
+              <stop offset=".25" stopColor="#f6f3eb" stopOpacity=".78" />
+              <stop offset="1" stopColor="#f6f3eb" stopOpacity=".92" />
             </linearGradient>
           </defs>
           <rect className="wash" x="450" y={fy + 16} width="360" height={1010 - fy} fill="url(#wash)" style={{ opacity: d.failed ? 1 : 0 }} />
@@ -596,14 +683,14 @@ function Hero({ enter }) {
 
       <div className="copy">
         <h1><span className="ln"><span>Your voice agent failed.</span></span><span className="ln"><em>Find out exactly why.</em></span></h1>
-        <p className="sub">Voice bots and AI phone agents fail in ways that are hard to see: they mishear, answer wrongly, or go quiet. CallAutopsy runs a call through listening (STT), thinking (LLM) and speaking (TTS), finds the step that broke, and shows the evidence and what the call cost. Built for teams who build or test voice agents.</p>
+        <p className="sub">Voice bots mishear, make things up and go quiet, and nothing in the logs tells you. Upload a recorded call and hear the exact moment it went wrong, with what to change.</p>
         <div className="btns">
-          <button className="cta" onClick={enter}>Run an autopsy <i className="ar" aria-hidden="true">→</i></button>
-          <a className="cta ghost" href="#product">See a sample autopsy</a>
+          <button className="cta" onClick={check}>Check my bot's call <i className="ar" aria-hidden="true">→</i></button>
+          <button className="cta ghost" onClick={enter}>Try the simulator</button>
         </div>
         <div className="facts">
-          <div><b>7</b><span>injectable faults</span></div>
-          <div><b>3</b><span>pipeline stages</span></div>
+          <div><b>9</b><span>kinds of mistake found</span></div>
+          <div><b>7</b><span>failures to rehearse</span></div>
           <div><b>&lt;$0.01</b><span>measured cost per call</span></div>
         </div>
       </div>
@@ -640,6 +727,63 @@ function Hero({ enter }) {
         </div>
         <div className="cfoot"><span>{f.k} · median of {f.N} runs</span><span>{d.rate > 1.05 ? `replayed ${d.rate.toFixed(1)}× faster` : 'measured values'}</span></div>
       </aside>
+    </section>
+  );
+}
+
+/* ---------- the problem ---------- */
+function Problem() {
+  return (
+    <section className="sec" id="problem">
+      <p className="lab" data-rv>The problem</p>
+      <h2 data-rv>A bad call looks just like a good one.</h2>
+      <p className="lede" data-rv>Your phone system marks both as “completed”. Unless somebody listens, nobody knows.</p>
+      <div className="why" data-stag>
+        <div><h3>The logs stay quiet</h3><p>A bot that promises a refund you do not offer throws no error. It sounds confident, and the call ends normally.</p></div>
+        <div><h3>Three systems, one blame</h3><p>One listens, one thinks, one speaks. When a call goes wrong, any of them could be the cause.</p></div>
+        <div><h3>Nobody can listen to it all</h3><p>A few hundred calls a day is more than a team can sit through, so problems surface as complaints.</p></div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- check a call: the report for the bundled "Made-up refund policy" example ---------- */
+const LANES = { bot: [[0.9, 3.8], [6.7, 12.1, 'bad'], [14.7, 18.9]], caller: [[3.9, 6.3], [12.5, 14.6], [19.4, 20.7]] };
+function Check({ check }) {
+  return (
+    <section className="sec alt" id="check">
+      <p className="lab" data-rv>Check a call</p>
+      <h2 data-rv>Upload a call. Hear where it broke.</h2>
+      <p className="lede" data-rv>Drop in a recording of your bot with a caller. You get the moment, the words, and what to change.</p>
+      <div className="chk">
+        <div className="card">
+          <span className="tag">Made up an answer</span>
+          <h3>It promised a refund that does not exist.</h3>
+          <div className="lanes" role="img" aria-label="Timeline of the call: the made-up answer runs from 6.7 to 12.1 seconds">
+            {['bot', 'caller'].map((who) => [
+              <span key={who}>{who === 'bot' ? 'Bot' : 'Caller'}</span>,
+              <div key={`${who}-l`} className={who}>{LANES[who].map(([from, to, bad]) => <i key={from} className={bad} style={{ left: `${(from / 21.3) * 100}%`, width: `${((to - from) / 21.3) * 100}%` }} />)}</div>,
+            ])}
+          </div>
+          <dl className="said">
+            <dt>Bot said</dt><dd>“Yes. We offer a lifetime refund on every item, plus a $50 bonus for the trouble.”</dd>
+            <dt>Your facts say</dt><dd>Items can be returned within 30 days of delivery for a full refund.</dd>
+            <dt>Change</dt><dd>Update the bot to state the 30-day return policy, and that no bonuses are offered.</dd>
+          </dl>
+          <p style={{ margin: '24px 0 0' }}><button className="cta" onClick={check}>Try this example <i className="ar" aria-hidden="true">→</i></button></p>
+        </div>
+        <ul className="nine">{NINE.map(([t, d]) => <li key={t}><b>{t}</b>{d}</li>)}</ul>
+      </div>
+    </section>
+  );
+}
+
+function Everything() {
+  return (
+    <section className="sec alt" id="everything">
+      <p className="lab" data-rv>Features</p>
+      <h2 data-rv>And what you need around it.</h2>
+      <div className="all">{FEATURES.map(([t, d, to]) => <Link key={t} to={to}><h3>{t}</h3><p>{d}</p></Link>)}</div>
     </section>
   );
 }
@@ -697,9 +841,9 @@ function Walk({ fi, setFi, enter }) {
     <section className="sec alt" id="product" ref={ref}>
       <Bg src={IMG_BRAIN} cls="r" style={{ top: 0, right: 0, width: 'min(34vw,430px)' }} />
       <div id="how-it-works" />
-      <p className="lab" data-rv>How it works</p>
+      <p className="lab" data-rv>Simulator</p>
       <h2 data-rv>Inject. Run. Diagnose. Compare.</h2>
-      <p className="lede" data-rv>Choose a fault and watch its autopsy assemble from measured values.</p>
+      <p className="lede" data-rv>No recording yet? Break a call on purpose, and watch the report come together from measured values.</p>
       <div className="cols">
         <div>
           <div className="chips" role="group" aria-label="Fault to inject">
@@ -763,7 +907,7 @@ function Walk({ fi, setFi, enter }) {
           </div>
         </div>
       </div>
-      <p style={{ marginTop: 28 }}><button className="cta" onClick={enter}>Run an autopsy <i className="ar" aria-hidden="true">→</i></button></p>
+      <p style={{ marginTop: 28 }}><button className="cta" onClick={enter}>Open the simulator <i className="ar" aria-hidden="true">→</i></button></p>
     </section>
   );
 }
@@ -929,6 +1073,7 @@ export default function LandingHome() {
     return () => { so.disconnect(); clearTimeout(t); window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); cancelAnimationFrame(raf); };
   }, []);
   const enter = () => nav('/app');
+  const check = () => nav('/bot');
   const top = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   const pick = (i) => { setFi(i); document.getElementById('product')?.scrollIntoView({ behavior: 'smooth' }); };
 
@@ -939,15 +1084,17 @@ export default function LandingHome() {
       <header className="nav">
         <button className="brand" onClick={top} aria-label="CallAutopsy, back to top">
           <b>CallAutopsy</b>
-          <span>Find the failing stage. See what it cost.</span>
+          <span>Find out why a voice-bot call went wrong.</span>
         </button>
         <nav className="links" aria-label="Sections">
           {NAV.map((n) => <a key={n.id} href={`#${n.id}`} className={active === n.id ? 'on' : ''}>{n.label}</a>)}
-          <button className="cta" onClick={enter}>Run an autopsy <i className="ar" aria-hidden="true">→</i></button>
+          <button className="cta" onClick={check}>Check a call <i className="ar" aria-hidden="true">→</i></button>
         </nav>
       </header>
 
-      <Hero enter={enter} />
+      <Hero enter={enter} check={check} />
+      <Problem />
+      <Check check={check} />
       <Trace seed={7} />
       <Walk fi={fi} setFi={setFi} enter={enter} />
       <Taxonomy fault={fi} pick={pick} />
@@ -955,6 +1102,7 @@ export default function LandingHome() {
       <Evidence />
       <Battle />
       <Stream />
+      <Everything />
 
       <section className="sec" id="case-studies">
       <Bg src={IMG_LUNGS} cls="r" style={{ top: 0, right: 0, width: 'min(28vw,340px)' }} />
@@ -972,14 +1120,15 @@ export default function LandingHome() {
         </div>
       </section>
 
-      <section className="band">
-        <p>Find the failing stage.</p>
-        <button className="cta" onClick={enter}>Run an autopsy <i className="ar" aria-hidden="true">→</i></button>
+      <section className="band" id="contact">
+        <p>Interested in CallAutopsy?<small>Write to {CONTACT_NAME} at <a href={CONTACT_LINK}>{CONTACT_EMAIL}</a>.</small></p>
+        <button className="cta" onClick={check}>Check a call <i className="ar" aria-hidden="true">→</i></button>
       </section>
 
       <footer className="foot">
         <span>CallAutopsy</span>
         <span>Figures are measurements from the live pipeline, 30 Sep 2026</span>
+        <span><Link to="/privacy">Privacy</Link> · <Link to="/terms">Terms</Link> · <a href={CONTACT_LINK}>Contact</a></span>
       </footer>
     </div>
   );

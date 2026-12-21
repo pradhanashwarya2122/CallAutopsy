@@ -14,7 +14,7 @@ healingRouter.get('/healing-suggestions', async (_req, res) => {
   // How close each failure type is to triggering a suggestion (same window and cause grouping the generator uses).
   const { rows } = await query(
     `SELECT predicted_category AS fault_type, COUNT(*)::int AS n FROM calls
-     WHERE owner_id=$1 AND status='failed' AND predicted_category IS NOT NULL AND started_at > now() - interval '24 hours'
+     WHERE kind='pipeline' AND owner_id=$1 AND status='failed' AND predicted_category IS NOT NULL AND started_at > now() - interval '24 hours'
      GROUP BY predicted_category ORDER BY COUNT(*) DESC, predicted_category`, [ws]);
   res.json({ suggestions: await listSuggestions(ws), threshold: HEALING_THRESHOLD, recent: rows });
 });

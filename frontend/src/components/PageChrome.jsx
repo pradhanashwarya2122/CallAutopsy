@@ -1,23 +1,13 @@
 import { Link } from 'react-router-dom';
+import { CONTACT_LINK } from '../lib/contact';
+import { BrandMark, HeadArt, MainNav, Pulse } from './Brand';
 
-/* ============================================================
-   Shared case-file chrome for Analyze / A/B / Ops.
-   Uses the same visual language as Dashboard.jsx so nav, headers,
-   panels, tags, buttons look identical across all pages.
-   ============================================================ */
-
-const NAV = [
-  // `key` is what pages pass as `active`; `label` is what visitors read.
-  { key: 'Dashboard', label: 'Diagnose', to: '/app' },
-  { key: 'A/B',       label: 'Compare',  to: '/ab' },
-  { key: 'Analyze',   label: 'Accuracy', to: '/analyze' },
-  { key: 'Ops',       label: 'Monitor',  to: '/ops' },
-];
+// The frame around every app page except the Simulator: menu, title, footer, and the shared component styles.
 
 const CSS = `
 .pc-root{
-  --paper:#f5f5f7; --panel:#fff; --line:rgba(0,0,0,.08); --line-2:rgba(0,0,0,.14); --ink:#1d1d1f; --mute:#6e6e73;
-  --accent:#0071e3; --accent-bg:#e8f1fd;
+  --paper:#f7f4ed; --panel:#fff; --line:rgba(0,0,0,.08); --line-2:rgba(0,0,0,.14); --ink:#1d1d1f; --mute:#6e6e73;
+  --accent:#b3141d; --accent-bg:#fbecea;
   --red:#d70015; --red-bg:#fdecee; --red-line:#f5b5bc;
   --green:#1d8a3a; --green-bg:#e9f6ec;
   --amber:#b25000; --amber-bg:#fdf1e3;
@@ -36,23 +26,20 @@ const CSS = `
 .pc-root *{box-sizing:border-box}
 .pc-root button{font-family:inherit;cursor:pointer}
 .pc-root .mono{font-family:var(--mono);font-feature-settings:'tnum'}
-.pc-root :focus-visible{outline:3px solid rgba(0,113,227,.45);outline-offset:2px;border-radius:8px}
+.pc-root :focus-visible{outline:3px solid rgba(179,20,29,.45);outline-offset:2px;border-radius:8px}
 @media (min-width:1024px){ .pc-root{--pl:max(40px,calc((100vw - 1180px)/2)); --pr:max(40px,calc((100vw - 1180px)/2))} }
 
 /* nav */
 .pc-topbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
   margin:0 calc(-1 * var(--pr)) 0 calc(-1 * var(--pl));padding:10px var(--pr) 10px var(--pl);min-height:56px;
-  background:rgba(251,251,253,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  background:rgba(253,251,247,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
   border-bottom:1px solid var(--line)}
 .pc-brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-size:17px;font-weight:600;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;background:none;border:0;padding:0}
-.pc-brand i{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#ff453a,#ff9f0a);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
 .pc-nav{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
 .pc-nav a,.pc-nav .on{font-size:14px;font-weight:500;padding:7px 14px;border-radius:980px;color:var(--ink);text-decoration:none;transition:background .2s var(--ease),color .2s var(--ease)}
 .pc-nav a{color:#424245}
 .pc-nav a:hover{background:rgba(0,0,0,.05);color:var(--ink)}
 .pc-nav .on{background:rgba(0,0,0,.07)}
-.pc-nav .pc-landing{display:inline-flex;align-items:center;gap:6px;margin-left:8px;color:var(--accent)}
-.pc-nav .pc-landing:hover{background:var(--accent-bg);color:var(--accent)}
 
 /* page header */
 .pc-head{margin:44px 0 0;padding:0;border:0;background:none;box-shadow:none}
@@ -61,7 +48,7 @@ const CSS = `
 .pc-title em{font-style:normal;color:var(--mute);font-weight:700}
 .pc-tagline{margin:12px 0 0;font-size:19px;line-height:1.42;color:var(--mute);max-width:44em;letter-spacing:-.01em}
 
-.pc-body{margin-top:32px;position:relative;z-index:1;animation:pc-in .5s var(--ease) both}
+.pc-body{margin-top:24px;position:relative;z-index:1;animation:pc-in .5s var(--ease) both}
 /* movement only: content must never be invisible while it waits for an animation */
 @keyframes pc-in{from{transform:translateY(6px)}to{transform:none}}
 
@@ -83,7 +70,7 @@ const CSS = `
 
 /* buttons */
 .pc-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--accent);color:#fff;border:0;border-radius:980px;padding:10px 20px;font-family:var(--sans);font-size:15px;font-weight:500;letter-spacing:-.01em;transition:background .2s var(--ease),transform .15s var(--ease),opacity .2s}
-.pc-btn:hover:not(:disabled){background:#0077ed}
+.pc-btn:hover:not(:disabled){background:#941018}
 .pc-btn:active:not(:disabled){transform:scale(.97)}
 .pc-btn:disabled{opacity:.4;cursor:not-allowed}
 .pc-btn.ghost{background:rgba(0,0,0,.05);color:var(--ink)}
@@ -111,7 +98,7 @@ const CSS = `
 /* inputs, selects, range */
 .pc-input,.pc-root select{width:100%;background:#fff;border:1px solid var(--line-2);border-radius:12px;padding:10px 14px;font-family:var(--sans);font-size:15px;color:var(--ink);transition:border-color .2s,box-shadow .2s}
 .pc-root select{appearance:none;-webkit-appearance:none;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
-.pc-input:focus,.pc-root select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px rgba(0,113,227,.15)}
+.pc-input:focus,.pc-root select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px rgba(179,20,29,.15)}
 .pc-range{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;background:linear-gradient(to right,var(--accent) var(--pct,50%),rgba(0,0,0,.1) var(--pct,50%));outline:none}
 .pc-range::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.2);border:0}
 .pc-range::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);border:0}
@@ -155,6 +142,9 @@ const CSS = `
 .pc-winner{position:relative;box-shadow:0 0 0 2px var(--green),var(--shadow-lg)}
 .pc-winner::after{content:'Winner';position:absolute;top:-11px;right:18px;background:var(--green);color:#fff;font-family:var(--sans);font-size:11px;font-weight:600;padding:3px 10px;border-radius:980px}
 
+.pc-foot{display:flex;gap:20px;margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:13px}
+.pc-foot a{color:var(--mute);text-decoration:none}.pc-foot a:hover{color:var(--ink)}
+
 .pc-section{margin-top:24px}
 .pc-section:first-child{margin-top:0}
 
@@ -162,11 +152,7 @@ const CSS = `
 .pc-cell-bad{background:var(--red-bg);color:var(--red);font-weight:600}
 
 @media (max-width:640px){
-  .pc-nav{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:0;overflow-x:auto;scrollbar-width:none}
-  .pc-nav::-webkit-scrollbar{display:none}
-  .pc-nav a,.pc-nav .on{padding:8px 6px;font-size:13px;flex:none}
-  .pc-nav .pc-landing{margin-left:0}
-  .pc-panel{padding:18px}
+    .pc-panel{padding:18px}
   .pc-head{margin-top:28px}
   .pc-tagline{font-size:17px}
 }
@@ -182,30 +168,24 @@ export default function PageChrome({ active, eyebrow, title, titleEm, tagline, c
 
       <div className="pc-topbar">
         <Link to="/" className="pc-brand" style={{ textDecoration: 'none' }}>
-          <i /> CallAutopsy
+          <BrandMark /> CallAutopsy
         </Link>
-        <nav className="pc-nav" aria-label="Primary">
-          {NAV.map((n) => (
-            active === n.key
-              ? <span key={n.to} className="on" aria-current="page">{n.label}</span>
-              : <Link key={n.to} to={n.to}>{n.label}</Link>
-          ))}
-          <Link to="/" className="pc-landing">
-            About
-          </Link>
-        </nav>
+        <MainNav className="pc-nav" active={active} />
       </div>
 
-      <header className="pc-head">
-        <div className="pc-eyebrow">{eyebrow || 'Case File'}</div>
+      <header className="pc-head ca-head">
+        <HeadArt page={active} />
+        {eyebrow && <div className="pc-eyebrow">{eyebrow}</div>}
         <h1 className="pc-title">
           {title}
           {titleEm && <> <em>{titleEm}</em></>}
         </h1>
         {tagline && <p className="pc-tagline">{tagline}</p>}
+        <Pulse />
       </header>
 
       <div className="pc-body">{children}</div>
+      <footer className="pc-foot"><Link to="/">About</Link><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><a href={CONTACT_LINK}>Contact</a></footer>
     </div>
   );
 }

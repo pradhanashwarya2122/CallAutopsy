@@ -41,12 +41,10 @@
 @keyframes haloBreath { 50% { opacity: .65; transform: scale(1.03); } }
 
 /* Dim everything else while in hero mode */
-.ap-head, .ap-meta, .ap-rail, .ap-nav, .ap-fig {
+.ap-head, .ap-meta, .ap-nav{
   transition: opacity .7s var(--ease-soft), filter .7s var(--ease-soft);
 }
-.ap-root.is-hero .ap-meta,
-.ap-root.is-hero .ap-rail,
-.ap-root.is-hero .ap-fig { opacity: .35; filter: blur(3px); pointer-events: none; }
+.ap-root.is-hero .ap-meta{ opacity: .35; filter: blur(3px); pointer-events: none; }
 .ap-root.is-hero .ap-head { opacity: .6; filter: blur(.6px); }
 .ap-root.is-hero .ap-nav { opacity: .75; }
 

@@ -7,14 +7,12 @@ import LandingHome from './pages/LandingHome.jsx';
 import { CallDetail } from './pages/CallDetail';
 import { Replay } from './pages/Replay';
 import ConnectionStatus from './components/ConnectionStatus.jsx';
+import { NAV } from './lib/nav.js';
+import BotCalls from './pages/BotCalls.jsx';
+import BotReport from './pages/BotReport.jsx';
+import Account from './pages/Account.jsx';
+import { Privacy, Terms } from './pages/Legal.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
-
-const NAV: [string, string][] = [
-  ['/app', 'Diagnose'],
-  ['/ab', 'Compare'],
-  ['/analyze', 'Accuracy'],
-  ['/ops', 'Monitor'],
-];
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
@@ -23,7 +21,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         className="sticky top-0 z-10"
         style={{
           borderBottom: '1px solid var(--line)',
-          background: 'rgba(251,251,253,0.8)',
+          background: 'rgba(253,251,247,0.8)',
           backdropFilter: 'saturate(180%) blur(20px)',
           WebkitBackdropFilter: 'saturate(180%) blur(20px)',
         }}
@@ -33,8 +31,8 @@ function Shell({ children }: { children: React.ReactNode }) {
             <span style={{ width: 22, height: 22, borderRadius: 7, background: 'linear-gradient(135deg,#ff453a,#ff9f0a)' }} />
             <span className="text-[17px] font-semibold tracking-tight">CallAutopsy</span>
           </Link>
-          <nav className="flex gap-0.5 text-[13px] sm:text-sm w-full sm:w-auto sm:ml-auto justify-between items-center">
-            {NAV.map(([to, label]) => (
+          <nav className="flex gap-0.5 text-[13px] sm:text-sm w-full sm:w-auto sm:ml-auto justify-between items-center overflow-x-auto">
+            {NAV.map(({ to, label }) => (
               <NavLink
                 key={to}
                 to={to}
@@ -48,9 +46,6 @@ function Shell({ children }: { children: React.ReactNode }) {
                 {label}
               </NavLink>
             ))}
-            <Link to="/" className="shrink-0 sm:ml-2 px-1.5 sm:px-3.5 py-1.5 rounded-full font-medium hover:bg-blue-50" style={{ color: 'var(--accent)' }}>
-              About
-            </Link>
           </nav>
         </div>
       </header>
@@ -58,7 +53,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <footer className="py-6 mt-10" style={{ borderTop: '1px solid var(--line)' }}>
         <div className="max-w-6xl mx-auto px-6 flex items-center justify-between text-xs flex-wrap gap-2" style={{ color: 'var(--mut)' }}>
           <p>CallAutopsy · find which step of a voice-bot call broke</p>
-          <p>Speech-to-text · AI reply · Text-to-speech</p>
+          <p className="flex gap-4"><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link></p>
         </div>
       </footer>
     </div>
@@ -73,6 +68,11 @@ export default function App() {
       <Routes>
         <Route path="/" element={<LandingHome />} />
         {/* These pages carry their own case-file chrome (own topbar + header) */}
+        <Route path="/bot" element={<BotCalls />} />
+        <Route path="/bot/:id" element={<BotReport />} />
+        <Route path="/account" element={<Account />} />
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/terms" element={<Terms />} />
         <Route path="/app" element={<Dashboard />} />
         <Route path="/analyze" element={<Analyze />} />
         <Route path="/ab" element={<AB />} />
@@ -87,6 +87,7 @@ export default function App() {
         <Route path="/hallucination" element={<Navigate replace to="/analyze?tab=hallucination" />} />
         <Route path="/sla" element={<Navigate replace to="/ops?tab=sla" />} />
         <Route path="/healing" element={<Navigate replace to="/ops?tab=healing" />} />
+        <Route path="*" element={<Navigate replace to="/" />} />
         <Route path="/legacy" element={<Navigate replace to="/app" />} />
         <Route path="/samples" element={<Navigate replace to="/app" />} />
         <Route path="/cases" element={<Navigate replace to="/app" />} />

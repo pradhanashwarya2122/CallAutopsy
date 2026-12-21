@@ -1,0 +1,68 @@
+[
+  {
+    "id": "example-misheard.wav",
+    "title": "Misheard order number",
+    "about": "The bot looks up the wrong order.",
+    "group": "Understanding"
+  },
+  {
+    "id": "example-invented.wav",
+    "title": "Made-up refund policy",
+    "about": "The bot promises a refund that does not exist.",
+    "group": "Understanding",
+    "facts": [
+      {
+        "title": "Northwind returns",
+        "content": "Items can be returned within 30 days of delivery for a full refund. We do not pay bonuses or compensation."
+      }
+    ]
+  },
+  {
+    "id": "example-wrong-action.wav",
+    "title": "Cancelled instead of paused",
+    "about": "The bot does the one thing the caller asked it not to.",
+    "group": "Understanding"
+  },
+  {
+    "id": "example-silence.wav",
+    "title": "Long silence",
+    "about": "The caller waits, then asks if anyone is there.",
+    "group": "Timing"
+  },
+  {
+    "id": "example-talks-over.wav",
+    "title": "Talks over the caller",
+    "about": "The bot keeps going when the caller speaks.",
+    "group": "Timing"
+  },
+  {
+    "id": "example-loop.wav",
+    "title": "Stuck in a loop",
+    "about": "The bot asks the same question four times.",
+    "group": "Timing"
+  },
+  {
+    "id": "example-cut-off.wav",
+    "title": "Reply cut off",
+    "about": "A dosage warning stops halfway.",
+    "group": "Lost calls"
+  },
+  {
+    "id": "example-gives-up.wav",
+    "title": "Caller gives up",
+    "about": "Nine menu options, and the caller leaves.",
+    "group": "Lost calls"
+  },
+  {
+    "id": "example-drops.wav",
+    "title": "Line drops",
+    "about": "The call dies while the caller is talking.",
+    "group": "Lost calls"
+  },
+  {
+    "id": "example-healthy.wav",
+    "title": "A good call",
+    "about": "Nothing wrong here, for comparison.",
+    "group": "Healthy"
+  }
+]

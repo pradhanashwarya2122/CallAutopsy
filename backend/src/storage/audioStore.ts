@@ -1,20 +1,33 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-// Storage abstraction with a filesystem driver by default and an
-// S3-compatible driver (R2, Backblaze, MinIO, S3) when configured.
-//
-// Set STORAGE_DRIVER=s3 and STORAGE_S3_* env vars to switch. Falls back
-// to local disk otherwise — fine for dev but wiped on every Railway
-// redeploy in production. See README.
+import { query } from '../db/client.js';
 
-const DRIVER = (process.env.STORAGE_DRIVER ?? 'fs').toLowerCase();
-const LOCAL_BASE = path.resolve(process.cwd(), 'storage', 'audio');
+// Where recordings live. Three places, chosen in this order:
+//   s3 - any S3-compatible bucket, when STORAGE_S3_BUCKET is set (best once volume grows)
+//   fs - a folder. Permanent only when it is on a volume: Railway announces one through RAILWAY_VOLUME_MOUNT_PATH
+//   db - Postgres. The default in production without a bucket or volume, because the container's own disk is wiped on every deploy
+// STORAGE_DRIVER overrides the choice.
+const VOLUME = process.env.STORAGE_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH;
+const production = process.env.NODE_ENV === 'production' || !!process.env.RAILWAY_ENVIRONMENT;
+const asked = (process.env.STORAGE_DRIVER ?? '').toLowerCase();
+const DRIVER = asked === 's3' || asked === 'db' ? asked
+  : process.env.STORAGE_S3_BUCKET ? 's3'
+  : asked === 'fs' && (VOLUME || !production) ? 'fs' // "fs" without a volume would lose every recording on the next deploy
+  : VOLUME ? 'fs' : production ? 'db' : 'fs';
+const LOCAL_BASE = VOLUME ? path.join(VOLUME, 'audio') : path.resolve(process.cwd(), 'storage', 'audio');
+const DB_MAX_BYTES = (Number(process.env.DB_AUDIO_MAX_MB) || 400) * 1048576;
+
+const TYPES: Record<string, string> = { mp3: 'audio/mpeg', wav: 'audio/wav', webm: 'audio/webm', ogg: 'audio/ogg', m4a: 'audio/mp4', mp4: 'audio/mp4', aac: 'audio/aac', flac: 'audio/flac' };
+const typeOf = (ext: string) => TYPES[ext] ?? 'application/octet-stream';
+
+export class StorageFull extends Error {}
 
 interface Driver {
   saveInput(callId: string, buf: Buffer, ext: string): Promise<string>;
   saveTts(callId: string, buf: Buffer): Promise<string>;
   read(callId: string, kind: 'input' | 'tts'): Promise<{ buf: Buffer; contentType: string } | null>;
+  remove(callId: string): Promise<void>;
 }
 
 // ---------- filesystem driver ----------
@@ -45,15 +58,37 @@ const fsDriver: Driver = {
       if (!inputFile) return null;
       const buf = await fs.readFile(path.join(dir, inputFile));
       const ext = inputFile.split('.').pop() ?? 'bin';
-      const type =
-        ext === 'mp3' ? 'audio/mpeg' :
-        ext === 'wav' ? 'audio/wav' :
-        ext === 'webm' ? 'audio/webm' :
-        ext === 'ogg' ? 'audio/ogg' : 'application/octet-stream';
-      return { buf, contentType: type };
+      return { buf, contentType: typeOf(ext) };
     } catch {
       return null;
     }
+  },
+  async remove(callId) {
+    await fs.rm(path.join(LOCAL_BASE, path.basename(callId)), { recursive: true, force: true });
+  },
+};
+
+// ---------- Postgres driver ----------
+const dbPut = async (callId: string, kind: string, type: string, buf: Buffer) => {
+  const { rows } = await query('SELECT COALESCE(SUM(size),0)::bigint AS n FROM audio_blobs');
+  if (Number(rows[0].n) + buf.length > DB_MAX_BYTES) throw new StorageFull('Recording storage is full.');
+  await query(
+    `INSERT INTO audio_blobs (call_id, kind, content_type, bytes, size) VALUES ($1,$2,$3,$4,$5)
+     ON CONFLICT (call_id, kind) DO UPDATE SET content_type=$3, bytes=$4, size=$5`,
+    [callId, kind, type, buf, buf.length],
+  );
+  return `db:${callId}/${kind}`;
+};
+const dbDriver: Driver = {
+  saveInput: (callId, buf, ext) => dbPut(callId, 'input', typeOf(ext), buf),
+  saveTts: (callId, buf) => dbPut(callId, 'tts', 'audio/mpeg', buf),
+  async read(callId, kind) {
+    const { rows } = await query('SELECT bytes, content_type FROM audio_blobs WHERE call_id=$1 AND kind=$2', [callId, kind]);
+    return rows[0] ? { buf: rows[0].bytes, contentType: rows[0].content_type } : fsDriver.read(callId, kind); // recordings from before the switch
+  },
+  async remove(callId) {
+    await query('DELETE FROM audio_blobs WHERE call_id=$1', [callId]);
+    await fsDriver.remove(callId);
   },
 };
 
@@ -70,7 +105,7 @@ async function s3Driver(): Promise<Driver> {
     throw new Error('STORAGE_DRIVER=s3 requires STORAGE_S3_BUCKET / STORAGE_S3_ACCESS_KEY / STORAGE_S3_SECRET_KEY');
   }
   // dynamic import so the SDK is optional
-  const { S3Client, PutObjectCommand, GetObjectCommand } = await import('@aws-sdk/client-s3');
+  const { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectsCommand, ListObjectsV2Command } = await import('@aws-sdk/client-s3');
   const client = new S3Client({
     region,
     endpoint,
@@ -94,8 +129,7 @@ async function s3Driver(): Promise<Driver> {
   s3DriverInstance = {
     async saveInput(callId, buf, ext) {
       const key = `audio/${callId}/input.${ext}`;
-      const type = ext === 'mp3' ? 'audio/mpeg' : ext === 'wav' ? 'audio/wav' : ext === 'webm' ? 'audio/webm' : ext === 'ogg' ? 'audio/ogg' : 'application/octet-stream';
-      return put(key, buf, type);
+      return put(key, buf, typeOf(ext));
     },
     async saveTts(callId, buf) {
       return put(`audio/${callId}/tts.mp3`, buf, 'audio/mpeg');
@@ -105,14 +139,20 @@ async function s3Driver(): Promise<Driver> {
         const buf = await get(`audio/${callId}/tts.mp3`);
         return buf ? { buf, contentType: 'audio/mpeg' } : null;
       }
-      for (const ext of ['mp3', 'wav', 'webm', 'ogg', 'bin']) {
+      for (const ext of ['wav', 'mp3', 'webm', 'ogg', 'm4a', 'mp4', 'flac', 'aac', 'oga', 'bin']) {
         const buf = await get(`audio/${callId}/input.${ext}`);
         if (buf) {
-          const type = ext === 'mp3' ? 'audio/mpeg' : ext === 'wav' ? 'audio/wav' : ext === 'webm' ? 'audio/webm' : ext === 'ogg' ? 'audio/ogg' : 'application/octet-stream';
-          return { buf, contentType: type };
+          return { buf, contentType: typeOf(ext) };
         }
       }
       return null;
+    },
+    async remove(callId) {
+      const list = await client.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: `audio/${callId}/` }));
+      const keys = (list.Contents ?? []).map((o) => ({ Key: o.Key! }));
+      if (!keys.length) return;
+      const r = await client.send(new DeleteObjectsCommand({ Bucket: bucket, Delete: { Objects: keys } }));
+      if (r.Errors?.length) throw new Error(`could not delete ${r.Errors.length} audio file(s)`);
     },
   };
   return s3DriverInstance;
@@ -120,6 +160,7 @@ async function s3Driver(): Promise<Driver> {
 
 async function driver(): Promise<Driver> {
   if (DRIVER === 's3') return s3Driver();
+  if (DRIVER === 'db') return dbDriver;
   return fsDriver;
 }
 
@@ -133,6 +174,10 @@ export async function saveTtsAudio(callId: string, buf: Buffer): Promise<string>
 
 export async function readAudio(callId: string, kind: 'input' | 'tts') {
   return (await driver()).read(callId, kind);
+}
+
+export async function removeAudio(callId: string): Promise<void> {
+  await (await driver()).remove(callId);
 }
 
 export function currentDriver() {

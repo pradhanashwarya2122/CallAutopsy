@@ -1,3 +1,4 @@
+// Which workspace this browser has open. Without an account the id is all there is (see lib/session.ts for accounts).
 // Anonymous per-browser identity. Every call you analyze is stored under this id and only
 // requests carrying it can read them back. It is a bearer secret, not a login: anyone who
 // has the key can open your data, and clearing site data loses it unless you saved the key.
@@ -34,6 +35,12 @@ export function getWorkspaceId(): string {
     // ignore
   }
   return (cached = id);
+}
+
+export const newWorkspaceId = uuidv4;
+export function setWorkspaceId(id: string) {
+  cached = id;
+  try { localStorage.setItem(KEY, id); } catch { /* lasts for this tab only */ }
 }
 
 // Switching workspaces reloads the page so every request, socket and cache restarts under the new id.

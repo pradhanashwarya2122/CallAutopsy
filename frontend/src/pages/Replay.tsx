@@ -19,7 +19,7 @@ export function Replay() {
   if (failed && !data) {
     return (
       <div>
-        <Link to="/app" className="text-sm font-medium" style={{ color: 'var(--accent)' }}>‹ Back to Diagnose</Link>
+        <Link to="/app" className="text-sm font-medium" style={{ color: 'var(--accent)' }}>‹ Back to Simulator</Link>
         <h1 className="mt-8 text-[32px] font-bold tracking-tight">Replay unavailable</h1>
         <p className="mt-2 text-[17px]" style={{ color: 'var(--mut)' }}>This call may have been made in a different browser, or it no longer exists.</p>
       </div>
@@ -58,7 +58,7 @@ export function Replay() {
           <p className="text-sm mb-3" style={{ color: 'var(--mut)' }}>
             {NAME[cur.stage] ?? cur.stage} · {cur.provider ?? '—'} · {(cur.duration_ms / 1000).toFixed(2)}s · {cur.status === 'ok' ? 'Success' : cur.status}
           </p>
-          <pre className="text-xs p-4 rounded-xl overflow-auto font-mono" style={{ background: '#f5f5f7' }}>
+          <pre className="text-xs p-4 rounded-xl overflow-auto font-mono" style={{ background: '#f7f4ed' }}>
             {JSON.stringify(cur.raw_meta, null, 2)}
           </pre>
         </div>

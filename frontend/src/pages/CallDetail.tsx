@@ -27,7 +27,7 @@ function StructuredReport({ text }: { text: string }) {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       {sections.map((s, i) => (
-        <div key={i} className="rounded-2xl p-4" style={{ background: '#fafafc', boxShadow: 'inset 0 0 0 1px rgba(0,0,0,.06)' }}>
+        <div key={i} className="rounded-2xl p-4" style={{ background: '#fcfaf6', boxShadow: 'inset 0 0 0 1px rgba(0,0,0,.06)' }}>
           <p className="text-[13px] font-semibold mb-1">{s.heading}</p>
           <p className="text-[15px] leading-relaxed" style={{ color: '#424245' }}>{s.body}</p>
         </div>
@@ -71,7 +71,7 @@ export function CallDetail() {
   if (missing && !data)
     return (
       <div>
-        <Link to="/app" className="text-sm font-medium" style={{ color: 'var(--accent)' }}>‹ Back to Diagnose</Link>
+        <Link to="/app" className="text-sm font-medium" style={{ color: 'var(--accent)' }}>‹ Back to Simulator</Link>
         <h1 className="mt-8 text-[32px] font-bold tracking-tight">Call not found</h1>
         <p className="mt-2 text-[17px]" style={{ color: 'var(--mut)' }}>It may have been made in a different browser (calls are private to the browser that made them), or it no longer exists.</p>
       </div>
@@ -92,7 +92,7 @@ export function CallDetail() {
   return (
     <div className="max-w-4xl">
       <div className="flex items-center justify-between gap-3 mb-6 text-sm font-medium">
-        <Link to="/app" style={{ color: 'var(--accent)' }}>‹ Back to Diagnose</Link>
+        <Link to="/app" style={{ color: 'var(--accent)' }}>‹ Back to Simulator</Link>
         <Link to={`/calls/${call.id}/replay`} style={{ color: 'var(--accent)' }}>Step-by-step replay ›</Link>
       </div>
       <div className="mb-8">

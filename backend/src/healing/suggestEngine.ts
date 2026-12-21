@@ -11,7 +11,7 @@ export const HEALING_THRESHOLD = 3;
 export async function generateSuggestions(ownerId: string) {
   const { rows } = await query(
     `SELECT predicted_category AS fault_type, COUNT(*)::int AS n
-     FROM calls WHERE owner_id=$1 AND status='failed' AND predicted_category IS NOT NULL AND started_at > now() - interval '24 hours'
+     FROM calls WHERE kind='pipeline' AND owner_id=$1 AND status='failed' AND predicted_category IS NOT NULL AND started_at > now() - interval '24 hours'
      GROUP BY predicted_category HAVING COUNT(*) >= $2`,
     [ownerId, HEALING_THRESHOLD],
   );
@@ -26,7 +26,7 @@ export async function generateSuggestions(ownerId: string) {
     if (fresh.length) continue;
     const { rows: recent } = await query(
       `SELECT predicted_category, stt_provider_used, total_cost_usd, injected_fault, sample_id
-       FROM calls WHERE owner_id=$1 AND predicted_category=$2 ORDER BY started_at DESC LIMIT 10`,
+       FROM calls WHERE kind='pipeline' AND owner_id=$1 AND predicted_category=$2 ORDER BY started_at DESC LIMIT 10`,
       [ownerId, r.fault_type],
     );
 

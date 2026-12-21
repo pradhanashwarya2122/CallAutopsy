@@ -721,4 +721,3 @@ export const DEMO_CALLS = [
     "measured": null
   }
 ];
-export const QUICK_CLIPS = 4;

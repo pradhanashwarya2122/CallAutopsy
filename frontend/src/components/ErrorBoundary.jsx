@@ -25,7 +25,7 @@ export default class ErrorBoundary extends Component {
       <div
         style={{
           minHeight: '100vh',
-          background: '#f5f5f7',
+          background: '#f7f4ed',
           display: 'grid',
           placeItems: 'center',
           padding: 24,
@@ -92,7 +92,7 @@ export default class ErrorBoundary extends Component {
               onClick={this.reset}
               style={{
                 border: 0,
-                background: '#0071e3',
+                background: '#b3141d',
                 color: '#fff',
                 padding: '9px 18px',
                 borderRadius: 980,

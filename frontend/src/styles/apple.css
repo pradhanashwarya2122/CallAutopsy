@@ -1,11 +1,11 @@
 /* apple.css: the app-wide visual layer. Import AFTER dashboard.css and premium-motion.css.
-   Light gray canvas, white rounded cards, soft shadows, system font, one blue accent,
+   Warm paper canvas, white rounded cards, soft shadows, system font, one blood-red accent,
    sentence-case labels and quiet motion. Selectors are prefixed with .ap-root so they
    win over the older stylesheets without !important. */
 
 .ap-root{
-  --paper:#f5f5f7; --panel:#fff; --line:rgba(0,0,0,.08); --line-2:rgba(0,0,0,.14);
-  --ink:#1d1d1f; --mute:#6e6e73; --accent:#0071e3; --accent-bg:#e8f1fd;
+  --paper:#f7f4ed; --panel:#fff; --line:rgba(0,0,0,.08); --line-2:rgba(0,0,0,.14);
+  --ink:#1d1d1f; --mute:#6e6e73; --accent:#b3141d; --accent-bg:#fbecea;
   --red:#d70015; --red-bg:#fdecee; --red-line:#f5b5bc;
   --green:#1d8a3a; --green-bg:#e9f6ec; --amber:#b25000; --amber-bg:#fdf1e3;
   --sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Segoe UI',system-ui,sans-serif;
@@ -18,20 +18,17 @@
   font-family:var(--sans); font-size:15px; line-height:1.47; -webkit-font-smoothing:antialiased;
   background:var(--paper); background-image:none; border-radius:0;
 }
-.ap-root :focus-visible{outline:3px solid rgba(0,113,227,.45)!important;outline-offset:2px;border-radius:8px}
+.ap-root :focus-visible{outline:3px solid rgba(179,20,29,.45)!important;outline-offset:2px;border-radius:8px}
 @media (min-width:1024px){
   .ap-root{--pl:max(40px,calc((100vw - 1240px)/2));--pr:max(40px,calc((100vw - 1240px)/2))}
-  .ap-root .ap-bottom{margin-left:0}
+
 }
-/* decorative anatomy art and side rail don't fit the clean look */
-.ap-root .ap-fig,.ap-root .ap-rail{display:none!important}
 
 /* ---------- nav ---------- */
 .ap-root .ap-topbar{min-height:56px;padding-top:10px;padding-bottom:10px;
-  background:rgba(251,251,253,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
+  background:rgba(253,251,247,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
   border-bottom:1px solid var(--line);box-shadow:none}
 .ap-root .ap-brand{font-family:var(--display);font-size:17px;font-weight:600;letter-spacing:-.02em;text-transform:none;color:var(--ink);gap:9px}
-.ap-root .ap-brand i{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#ff453a,#ff9f0a)}
 .ap-root .ap-live{font-family:var(--sans);font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;border:0;background:rgba(0,0,0,.05);color:var(--mute);padding:4px 10px}
 .ap-root .ap-live.on{background:var(--green-bg);color:var(--green)}
 .ap-root .ap-ws-btn{font-family:var(--sans);font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;border:0;background:rgba(0,0,0,.05);color:var(--mute);padding:4px 10px}
@@ -39,8 +36,6 @@
 .ap-root .ap-nav a,.ap-root .ap-nav .on{font-family:var(--sans);font-size:14px;font-weight:500;padding:7px 14px;border-radius:980px;color:#424245}
 .ap-root .ap-nav a:hover{background:rgba(0,0,0,.05);color:var(--ink);transform:none}
 .ap-root .ap-nav .on{background:rgba(0,0,0,.07);border:0;box-shadow:none;color:var(--ink)}
-.ap-root .ap-nav .ap-landing{background:none;color:var(--accent);box-shadow:none;margin-left:8px;padding:7px 14px;border-radius:980px}
-.ap-root .ap-nav .ap-landing:hover{background:var(--accent-bg);transform:none}
 
 /* ---------- header ---------- */
 .ap-root .ap-head{margin-top:44px;padding:0;border:0;background:none;box-shadow:none;overflow:visible;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -58,9 +53,9 @@
 .ap-root .ap-h{font-family:var(--display);font-size:19px;font-weight:600;letter-spacing:-.02em;text-transform:none;color:var(--ink)}
 .ap-root .ap-feed{padding:0;overflow:hidden}
 .ap-root .ap-feed .ap-h{padding:20px 20px 12px}
-.ap-root .ap-sub,.ap-root .ap-note,.ap-root .ap-ribbon-note,.ap-root .ap-quota,.ap-root .ap-fine{color:var(--mute)}
+.ap-root .ap-sub,.ap-root .ap-note,.ap-root .ap-ribbon-note,.ap-root .ap-fine{color:var(--mute)}
 .ap-root .ap-note{font-size:13px}
-.ap-root .ap-top,.ap-root .ap-mid,.ap-root .ap-bottom,.ap-root .ap-left,.ap-root .ap-right{gap:16px}
+.ap-root .ap-top,.ap-root .ap-mid,.ap-root .ap-left,.ap-root .ap-right{gap:16px}
 .ap-root .ap-top{margin-top:28px}
 
 /* the "start here" card: calm, no glowing halo */
@@ -88,32 +83,31 @@
 
 /* ---------- buttons ---------- */
 .ap-root .ap-btn{border:0;background:var(--accent);color:#fff;border-radius:980px;padding:9px 18px;font-family:var(--sans);font-size:14px;font-weight:500}
-.ap-root .ap-btn:not(:disabled):hover{background:#0077ed;transform:none;box-shadow:none}
+.ap-root .ap-btn:not(:disabled):hover{background:#941018;transform:none;box-shadow:none}
 .ap-root .ap-btn:not(:disabled):active{transform:scale(.97)}
 .ap-root .ap-btn.ghost{background:rgba(0,0,0,.05);color:var(--ink)}
 .ap-root .ap-btn.ghost:not(:disabled):hover{background:rgba(0,0,0,.09)}
 .ap-root .ap-btn.danger{background:var(--red-bg);color:var(--red)}
 .ap-root .ap-btn:disabled{opacity:.4}
 .ap-root .ap-demo .row .ap-btn{padding:10px 20px;font-size:15px}
-.ap-root .ap-run{border:0;background:rgba(0,0,0,.05);border-radius:980px;padding:6px 14px;font-family:var(--sans);font-size:13px;font-weight:500}
-.ap-root .ap-run:hover:not(:disabled){background:var(--accent);color:#fff}
-.ap-root .ap-icon,.ap-root .ap-recbtn{border:0;background:rgba(0,0,0,.05)}
+
+.ap-root .ap-recbtn{border:0;background:rgba(0,0,0,.05)}
 .ap-root .ap-recbtn:hover{transform:none;background:rgba(0,0,0,.09)}
 .ap-root .ap-recbtn span{background:#ff3b30}
 .ap-root .ap-recbtn.live{box-shadow:0 0 0 4px rgba(255,59,48,.18)}
 .ap-root .ap-play{background:var(--accent);box-shadow:none}
-.ap-root .ap-play:not(:disabled):hover{background:#0077ed;transform:none;box-shadow:none}
+.ap-root .ap-play:not(:disabled):hover{background:#941018;transform:none;box-shadow:none}
 
 /* ---------- inputs ---------- */
 .ap-root .ap-input,.ap-root .ap-select select{font-family:var(--sans);font-size:15px;background:#fff;border:1px solid var(--line-2);border-radius:12px;padding:10px 14px}
 .ap-root .ap-select select{padding-right:38px}
-.ap-root .ap-input:focus,.ap-root .ap-select select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px rgba(0,113,227,.15)}
+.ap-root .ap-input:focus,.ap-root .ap-select select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 4px rgba(179,20,29,.15)}
 .ap-root .ap-range{height:4px;background:linear-gradient(to right,var(--accent) var(--pct),rgba(0,0,0,.1) var(--pct))}
 .ap-root .ap-range::-webkit-slider-thumb{width:22px;height:22px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 2px 6px rgba(0,0,0,.2)}
 .ap-root .ap-range::-moz-range-thumb{width:22px;height:22px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .ap-root .ap-slider .lb{font-family:var(--sans);font-size:14px;font-weight:500}
 .ap-root .ap-slider .v{font-family:var(--mono);font-size:13px}
-.ap-root .ap-drop{border:1.5px dashed var(--line-2);border-radius:16px;background:#fafafc;padding:24px 16px}
+.ap-root .ap-drop{border:1.5px dashed var(--line-2);border-radius:16px;background:#fcfaf6;padding:24px 16px}
 .ap-root .ap-drop:hover:not(:disabled),.ap-root .ap-drop.over{border-color:var(--accent);background:var(--accent-bg);transform:none}
 .ap-root .ap-drop b{font-family:var(--display);font-size:16px;font-weight:600}
 .ap-root .ap-drop small{font-size:13px}
@@ -125,12 +119,12 @@
 .ap-root .ap-tabs button i,.ap-root .ap-tabs button.on i{color:var(--mute)}
 
 /* ---------- demo picker ---------- */
-.ap-root .ap-demolist{border:0;border-radius:14px;background:#fafafc;box-shadow:inset 0 0 0 1px var(--line)}
+.ap-root .ap-demolist{border:0;border-radius:14px;background:#fcfaf6;box-shadow:inset 0 0 0 1px var(--line)}
 .ap-root .ap-demolist button{font-family:var(--sans);font-size:14px;padding:11px 14px;border-bottom:1px solid var(--line)}
 .ap-root .ap-demolist button:hover{background:rgba(0,0,0,.03);transform:none}
 .ap-root .ap-demolist button.on{background:var(--accent-bg);box-shadow:none;color:var(--accent);font-weight:500}
 .ap-root .ap-demolist .m{font-family:var(--sans);font-size:12px}
-.ap-root .ap-demo{border:0;border-radius:14px;background:#fafafc;box-shadow:inset 0 0 0 1px var(--line);padding:14px 16px}
+.ap-root .ap-demo{border:0;border-radius:14px;background:#fcfaf6;box-shadow:inset 0 0 0 1px var(--line);padding:14px 16px}
 .ap-root .ap-demo p{font-size:14px}
 .ap-root .ap-demo .lvl{font-family:var(--sans);letter-spacing:0}
 .ap-root .ap-cat,.ap-root .ap-chip,.ap-root .ap-diff,.ap-root .ap-tag,.ap-root .ap-badge{font-family:var(--sans);font-weight:500;border-radius:980px}
@@ -173,7 +167,7 @@
 
 /* ---------- call details ---------- */
 .ap-root .ap-pn button{font-family:var(--sans);font-size:13px;font-weight:500;color:var(--accent)}
-.ap-root .ap-facts{border:0;border-radius:14px;background:#fafafc;box-shadow:inset 0 0 0 1px var(--line);padding:16px 8px}
+.ap-root .ap-facts{border:0;border-radius:14px;background:#fcfaf6;box-shadow:inset 0 0 0 1px var(--line);padding:16px 8px}
 .ap-root .ap-fact{border-left:1px solid var(--line)}
 .ap-root .ap-fact small{font-size:12px;letter-spacing:0;color:var(--mute)}
 .ap-root .ap-fact div{font-size:15px;font-weight:600}
@@ -188,15 +182,15 @@
 .ap-root .ap-links a{font-family:var(--sans);font-size:14px;font-weight:500;border:0;border-radius:980px;padding:8px 16px;background:#fff;color:var(--accent);box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .ap-root .ap-links a:hover{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.1)}
 .ap-root .ap-verdict.ok .ap-links a{color:var(--accent)}
-.ap-root .ap-stage{border:0;border-radius:16px;background:#fafafc;box-shadow:inset 0 0 0 1px var(--line);padding:16px 14px 14px}
+.ap-root .ap-stage{border:0;border-radius:16px;background:#fcfaf6;box-shadow:inset 0 0 0 1px var(--line);padding:16px 14px 14px}
 .ap-root .ap-stage::before{height:3px;border-radius:16px 16px 0 0}
 .ap-root .ap-stage.bad{background:var(--red-bg);box-shadow:inset 0 0 0 1px var(--red-line)}
-.ap-root .ap-stage.pending{background:#fafafc;opacity:.6}
+.ap-root .ap-stage.pending{background:#fcfaf6;opacity:.6}
 .ap-root .ap-stage .n{font-family:var(--sans);font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
 .ap-root .ap-stage .l{font-family:var(--display);font-size:22px;font-weight:600;letter-spacing:-.02em}
 .ap-root .ap-arrow{color:#c7c7cc}
 .ap-root .ap-transcript{font-size:15px;line-height:1.6;color:var(--ink)}
-.ap-root .ap-bars i{background:#c9dcf6}
+.ap-root .ap-bars i{background:#e6cfc9}
 .ap-root .ap-bars i.p{background:var(--accent)}
 .ap-root .ap-donut::after{background:#fff}
 .ap-root .ap-legend .tot{font-family:var(--display);font-size:22px;letter-spacing:-.02em}
@@ -217,10 +211,6 @@
 .ap-root .ap-drop:hover svg{transform:none}
 
 @media (max-width:640px){
-  .ap-root .ap-nav{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:0;overflow-x:auto;scrollbar-width:none}
-  .ap-root .ap-nav::-webkit-scrollbar{display:none}
-  .ap-root .ap-nav a,.ap-root .ap-nav .on{padding:8px 6px;font-size:13px;flex:none}
-  .ap-root .ap-nav .ap-landing{margin-left:0;padding:8px 6px}
   .ap-root .ap-head{margin-top:28px}
   .ap-root .ap-tagline{font-size:17px}
   .ap-root .ap-panel{padding:18px}

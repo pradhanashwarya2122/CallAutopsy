@@ -232,7 +232,7 @@ function Calibration() {
       <div className="pc-section pc-panel">
         <h3 className="pc-h">Per-label metrics</h3>
         {!data || !perLabelEntries.length ? (
-          <p className="pc-sub">No scored calls yet. Use "Generate calibration data" above, or run demo calls with "Simulate a failure" on the Diagnose page. The measured reference below shows what a full run looks like.</p>
+          <p className="pc-sub">No scored calls yet. Use "Generate calibration data" above, or run demo calls with "Simulate a failure" in the Simulator. The measured reference below shows what a full run looks like.</p>
         ) : (
           <table className="pc-table">
             <thead>

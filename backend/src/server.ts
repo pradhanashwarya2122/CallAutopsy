@@ -13,15 +13,21 @@ import { exportRouter } from './routes/export.js';
 import { samplesRouter } from './routes/samples.js';
 import { adminRouter } from './routes/admin.js';
 import { opsRouter } from './routes/ops.js';
+import { botCallsRouter } from './routes/botCalls.js';
+import { accountRouter } from './routes/account.js';
+import { settingsRouter } from './routes/settings.js';
+import { hookBody, importsRouter, receiveHook } from './routes/imports.js';
+import { identify } from './auth/workspace.js';
+import { corsOrigin } from './config.js';
+import { MAX_BOT_CALL_BYTES, MAX_UPLOAD_BYTES } from './limits.js';
 
 export function createServer() {
   const app = express();
   // Behind Railway/Cloudflare, so req.ip is the real client, not the proxy.
   app.set('trust proxy', 1);
-  // CORS_ORIGINS="https://callautopsy.pages.dev,http://localhost:5173".
-  // Unset = any origin, which is fine for local dev only.
-  const origins = (process.env.CORS_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-  app.use(cors(origins.length ? { origin: origins } : undefined));
+  app.use(cors({ origin: corsOrigin(), maxAge: 600 }));
+  // Before the JSON parser: signatures are checked against the exact bytes that were sent.
+  app.post('/hooks/:provider/:token', hookBody, receiveHook);
   app.use(express.json({ limit: '25mb' }));
 
   // Friendly root — API-only server, so we tell visitors where the docs / app live.
@@ -41,6 +47,11 @@ export function createServer() {
 
   // /health (liveness) + /health/ready (deep readiness) provided by opsRouter.
   app.use(opsRouter);
+  app.use(identify); // everything below knows who is asking
+  app.use(accountRouter);
+  app.use(botCallsRouter);
+  app.use(settingsRouter);
+  app.use(importsRouter);
   app.use(callsRouter);
   app.use(calibrationRouter);
   app.use(blastRadiusRouter);
@@ -56,7 +67,7 @@ export function createServer() {
   app.use((err: any, req: express.Request, res: express.Response, _next: express.NextFunction) => {
     if (res.headersSent) return;
     if (err?.code === 'LIMIT_FILE_SIZE') {
-      const max = Number(process.env.MAX_UPLOAD_BYTES) || 5 * 1024 * 1024;
+      const max = req.path === '/calls' ? MAX_UPLOAD_BYTES : MAX_BOT_CALL_BYTES;
       return res.status(413).json({ error: 'audio_too_large', maxBytes: max, message: `Audio must be under ${Math.round(max / 1024 / 1024)} MB.` });
     }
     if (err?.code === '22P02') return res.status(404).json({ error: 'not_found' });

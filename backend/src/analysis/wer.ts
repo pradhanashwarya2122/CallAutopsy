@@ -49,8 +49,6 @@ function normalizeWithBreaks(text: string): string[] {
   return nums.filter((w, i) => !(w === 'and' && /^\d/.test(nums[i - 1] ?? '') && /^\d/.test(nums[i + 1] ?? '')));
 }
 
-const normalizeForWer = (text: string): string[] => normalizeWithBreaks(text).filter((t) => t !== BREAK);
-
 // Spoken single digits ("4 8 2 1 3") become one token, like the recogniser's "48213".
 function collapseDigits(toks: string[]): string[] {
   const out: string[] = [];

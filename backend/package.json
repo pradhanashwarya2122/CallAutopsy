@@ -18,6 +18,7 @@
     "bench:overlap": "tsx bench/overlap-benchmark.ts",
     "bench:audio": "tsx bench/audio-quality-benchmark.ts",
     "bench:background": "tsx bench/background-benchmark.ts",
+    "bench:botcheck": "tsx bench/botcheck-benchmark.ts",
     "bench:analysis": "tsx bench/analysis-benchmark.ts",
     "typecheck": "tsc --noEmit",
     "typecheck:tests": "tsc -p tsconfig.test.json"

@@ -5,12 +5,12 @@
 :root {
   color-scheme: light;
   --hero: #ececf0;
-  --paper: #f5f5f7;
+  --paper: #f7f4ed;
   --card: #ffffff;
   --ink: #1d1d1f;
   --mut: #6e6e73;
   --line: rgba(0, 0, 0, 0.08);
-  --accent: #0071e3;
+  --accent: #b3141d;
   --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', system-ui, sans-serif;
   --display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', system-ui, sans-serif;
   --mono: 'SF Mono', ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace;
@@ -41,7 +41,7 @@ code, pre, .font-mono {
 }
 
 ::selection {
-  background: rgba(0, 113, 227, 0.18);
+  background: rgba(179, 20, 29, 0.18);
   color: var(--ink);
 }
 
@@ -86,7 +86,7 @@ input[type="range"]::-moz-range-thumb {
 }
 
 :focus-visible {
-  outline: 3px solid rgba(0, 113, 227, 0.45);
+  outline: 3px solid rgba(179, 20, 29, 0.45);
   outline-offset: 2px;
   border-radius: 8px;
 }

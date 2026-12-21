@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type { Request } from 'express';
-import { isWorkspaceId, workspaceId } from '../../src/auth/workspace.js';
+import { isWorkspaceId, requestedWorkspace } from '../../src/auth/workspace.js';
 import { isAdmin } from '../../src/auth/adminGuard.js';
 import { disableDeepgramOutage, enableDeepgramOutage, getOutageState, isDeepgramDown } from '../../src/admin/outageFlag.js';
 import { getChaos, setChaos } from '../../src/chaos/scheduler.js';
@@ -12,14 +12,14 @@ const B = '22222222-2222-4222-8222-222222222222';
 const req = (method: string, headers: Record<string, string> = {}, query: Record<string, string> = {}) => ({ method, query, header: (n: string) => headers[n.toLowerCase()] }) as unknown as Request;
 
 test('workspace id: header works for every method, ?ws= only for GET (media, PDF, WebSocket)', () => {
-  assert.equal(workspaceId(req('POST', { 'x-workspace-id': A })), A);
-  assert.equal(workspaceId(req('GET', {}, { ws: A })), A);
-  for (const m of ['POST', 'PUT', 'DELETE', 'PATCH']) assert.equal(workspaceId(req(m, {}, { ws: A })), null, `${m} must not accept the id in the URL`);
+  assert.equal(requestedWorkspace(req('POST', { 'x-workspace-id': A })), A);
+  assert.equal(requestedWorkspace(req('GET', {}, { ws: A })), A);
+  for (const m of ['POST', 'PUT', 'DELETE', 'PATCH']) assert.equal(requestedWorkspace(req(m, {}, { ws: A })), null, `${m} must not accept the id in the URL`);
 });
 
 test('workspace id: only well-formed UUIDs are accepted, and are normalised', () => {
   for (const bad of ['', 'abc', '../../etc/passwd', `${A}x`, '11111111-1111-9111-8111-111111111111', "1'; DROP TABLE calls;--"]) assert.equal(isWorkspaceId(bad), false, bad);
-  assert.equal(workspaceId(req('GET', { 'x-workspace-id': A.toUpperCase() })), A);
+  assert.equal(requestedWorkspace(req('GET', { 'x-workspace-id': A.toUpperCase() })), A);
 });
 
 test('admin: nothing gets in when no token is configured, and a wrong or partial token never does', () => {

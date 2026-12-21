@@ -1,40 +1,21 @@
+import { BASE } from './base';
+import { getTicket, getToken } from './session';
 import { getWorkspaceId } from './workspace';
 
-// ---------------------------------------------------------------
-// API base resolution
-//
-// Priority:
-//   1. VITE_API_BASE_URL (baked at build time by Vite)
-//   2. Fallback: try the same origin the page was loaded from — this lets a
-//      deploy work even if the Cloudflare build was missing the env var.
-//   3. Last resort: http://localhost:3000 for dev
-// ---------------------------------------------------------------
-function resolveBase(): string {
-  const fromEnv = import.meta.env.VITE_API_BASE_URL;
-  if (fromEnv) return fromEnv.replace(/\/$/, '');
-  if (typeof window !== 'undefined') {
-    const host = window.location.hostname;
-    if (host && host !== 'localhost' && host !== '127.0.0.1') {
-      console.warn(
-        '[api] VITE_API_BASE_URL not set at build time — falling back to same-origin ' +
-          window.location.origin +
-          '. This only works if the backend is served from the same domain.',
-      );
-      return window.location.origin;
-    }
-  }
-  return 'http://localhost:3000';
-}
+export { BASE };
 
-function resolveWs(): string {
-  const fromEnv = import.meta.env.VITE_WS_URL;
-  const url = fromEnv || resolveBase().replace(/^http/, 'ws') + '/ws';
-  return `${url}${url.includes('?') ? '&' : '?'}ws=${WORKSPACE}`;
+// Links and sockets cannot send headers: a signed-in browser adds its short-lived ticket, an anonymous one its workspace id.
+const linkAuth = () => (getTicket() ? `ticket=${encodeURIComponent(getTicket()!)}` : `ws=${getWorkspaceId()}`);
+export function wsUrl(): string {
+  const url = import.meta.env.VITE_WS_URL || BASE.replace(/^http/, 'ws') + '/ws';
+  return `${url}${url.includes('?') ? '&' : '?'}${linkAuth()}`;
 }
+export const authHeaders = (): Record<string, string> => ({ 'X-Workspace-Id': getWorkspaceId(), ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}) });
 
-const WORKSPACE = getWorkspaceId();
-export const BASE = resolveBase();
-export const WS_URL = resolveWs();
+// This browser is pointed at a workspace it can no longer open: signed out elsewhere, removed, or it now belongs to an account.
+function handleLockedOut(code: string) {
+  if (['login_required', 'session_expired', 'not_a_member'].includes(code) && window.location.pathname !== '/account') window.location.assign(`/account?locked=1&next=${encodeURIComponent(window.location.pathname)}`);
+}
 
 // Session-scoped connectivity state so any component can render a banner.
 export const connectivity = {
@@ -52,19 +33,22 @@ export class ApiError extends Error {
   }
 }
 
-async function j(path: string, init?: RequestInit) {
+const send = (method: string, path: string, body: object = {}, timeoutMs?: number) => j(path, { method, body: JSON.stringify(body) }, timeoutMs);
+
+async function j(path: string, init?: RequestInit, timeoutMs = 20_000) {
   const url = BASE + path;
   try {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 20_000);
+    const t = setTimeout(() => ctrl.abort(), timeoutMs);
     const res = await fetch(url, {
       ...init,
       signal: ctrl.signal,
-      headers: { 'Content-Type': 'application/json', 'X-Workspace-Id': WORKSPACE, ...(init?.headers || {}) },
+      headers: { 'Content-Type': 'application/json', ...authHeaders(), ...(init?.headers || {}) },
     });
     clearTimeout(t);
     if (!res.ok) {
       const body = await res.json().catch(() => null);
+      handleLockedOut(body?.error);
       throw new ApiError(res.status, body?.error ?? `http_${res.status}`, body?.message ?? `${res.status} ${res.statusText}`.trim());
     }
     if (!connectivity.online) {
@@ -76,7 +60,7 @@ async function j(path: string, init?: RequestInit) {
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     // A 4xx means the backend answered (e.g. "not found"); only network errors and 5xx mean it is down.
-    const backendAnswered = err instanceof ApiError && err.status < 500;
+    const backendAnswered = err instanceof ApiError && (err.status < 500 || !err.code.startsWith('http_'));
     if (!backendAnswered && connectivity.online) {
       connectivity.online = false;
       // Never expose the raw URL to the user — keep it as a mental model.
@@ -114,8 +98,8 @@ export const api = {
   hallucinationAggregate: () => j('/hallucination-suite/aggregate'),
   healing: () => j('/healing-suggestions'),
   generateHealing: () => j('/healing-suggestions/generate', { method: 'POST' }),
-  pdfUrl: (id: string) => `${BASE}/calls/${id}/export.pdf?ws=${WORKSPACE}`,
-  audioUrl: (id: string, kind: 'input' | 'tts') => `${BASE}/calls/${id}/audio/${kind}?ws=${WORKSPACE}`,
+  pdfUrl: (id: string) => `${BASE}/calls/${id}/export.pdf?${linkAuth()}`,
+  audioUrl: (id: string, kind: 'input' | 'tts') => `${BASE}/calls/${id}/audio/${kind}?${linkAuth()}`,
   samples: () => j('/samples'),
   outageState: () => j('/admin/deepgram-outage'),
   setOutage: (enabled: boolean, durationSec = 60) =>
@@ -123,6 +107,56 @@ export const api = {
   chaosState: () => j('/chaos'),
   setChaos: (patch: any) => j('/chaos', { method: 'POST', body: JSON.stringify(patch) }),
   queueStats: () => j('/queue/stats'),
+
+  // ---- The customer's own bot ----
+  botCalls: (before?: string) => j(`/bot-calls${before ? `?before=${encodeURIComponent(before)}` : ''}`),
+  botCall: (id: string) => j(`/bot-calls/${id}`),
+  botExamples: () => j('/bot-examples'),
+  recheck: (id: string, body: object = {}) => send('POST', `/bot-calls/${id}/recheck`, body, 90_000),
+  async checkCall(input: { file?: File; exampleId?: string; recordingUrl?: string; language?: string }): Promise<{ callId: string }> {
+    if (!input.file) return send('POST', '/bot-calls', input);
+    const fd = new FormData();
+    fd.append('audio', input.file, input.file.name);
+    if (input.language) fd.append('language', input.language);
+    const res = await fetch(BASE + '/bot-calls', { method: 'POST', headers: authHeaders(), body: fd });
+    const body = await res.json().catch(() => null);
+    if (!res.ok) { handleLockedOut(body?.error); throw new ApiError(res.status, body?.error ?? `http_${res.status}`, body?.message ?? `Upload failed (${res.status}).`); }
+    return body;
+  },
+  facts: () => j('/facts'),
+  saveFact: (f: { id?: string; title: string; content: string }) => (f.id ? send('PUT', `/facts/${f.id}`, f) : send('POST', '/facts', f)),
+  deleteFact: (id: string) => send('DELETE', `/facts/${id}`),
+  deleteCall: (id: string) => send('DELETE', `/calls/${id}`),
+  deleteAllData: () => send('DELETE', '/data', { confirm: 'DELETE' }, 90_000),
+  settings: () => j('/settings'),
+  setRetention: (days: number) => send('PUT', '/settings/retention', { days }),
+  setAlerts: (patch: object) => send('PUT', '/settings/alerts', patch),
+  testAlert: () => send('POST', '/settings/alerts/test'),
+  integrations: () => j('/integrations'),
+  connect: (provider: string, creds: object) => send('PUT', `/integrations/${provider}`, creds),
+  disconnect: (provider: string) => send('DELETE', `/integrations/${provider}`),
+  apiKeys: () => j('/api-keys'),
+  createKey: (name: string) => send('POST', '/api-keys', { name }),
+  deleteKey: (id: string) => send('DELETE', `/api-keys/${id}`),
+  // ---- Accounts and teams ----
+  signUp: (b: object) => send('POST', '/auth/signup', b),
+  signIn: (b: object) => send('POST', '/auth/login', b),
+  signOut: () => send('POST', '/auth/logout'),
+  changePassword: (b: object) => send('POST', '/auth/password', b),
+  forgot: (email: string) => send('POST', '/auth/forgot', { email }),
+  resetPassword: (b: object) => send('POST', '/auth/reset', b),
+  verifyEmail: (token: string) => send('POST', '/auth/verify', { token }),
+  sendVerify: () => send('POST', '/auth/verify/send'),
+  deleteAccount: (password: string) => send('DELETE', '/auth/account', { password }, 90_000),
+  createWorkspace: (name: string) => send('POST', '/workspaces', { name }),
+  renameWorkspace: (name: string) => send('PUT', '/workspace', { name }),
+  team: () => j('/team'),
+  invite: (b: object) => send('POST', '/team/invites', b),
+  cancelInvite: (id: string) => send('DELETE', `/team/invites/${id}`),
+  lookInvite: (token: string) => send('POST', '/invites/look', { token }),
+  acceptInvite: (token: string) => send('POST', '/invites/accept', { token }),
+  setRole: (id: string, role: string) => send('PUT', `/team/members/${id}`, { role }),
+  removeMember: (id: string) => send('DELETE', `/team/members/${id}`),
 
   // ---- Dashboard: per-workspace data. No demo fallbacks; an empty account shows an empty state. ----
 
@@ -214,7 +248,7 @@ export const api = {
       fd.append('faultType', f.type);
       fd.append('faultParams', JSON.stringify(faultParamsFor(f)));
     }
-    const res = await fetch(BASE + '/calls', { method: 'POST', headers: { 'X-Workspace-Id': WORKSPACE }, body: fd });
+    const res = await fetch(BASE + '/calls', { method: 'POST', headers: authHeaders(), body: fd });
     const body = await res.json().catch(() => null);
     if (!res.ok) throw new ApiError(res.status, body?.error ?? `http_${res.status}`, body?.message ?? `Upload failed (${res.status}).`);
     return body;

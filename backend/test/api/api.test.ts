@@ -77,15 +77,16 @@ test('every state-changing route refuses a request that carries no workspace (an
   const routes: { method: string; url: string }[] = [];
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.ts'))) {
     for (const m of fs.readFileSync(path.join(dir, f), 'utf8').matchAll(/Router\.(post|put|delete|patch)\(\s*'([^']+)'/g)) {
+      if (/^\/(auth|invites|workspaces|hooks)\b/.test(m[2])) continue; // not about a workspace: signing in and joining have their own tests
       routes.push({ method: m[1].toUpperCase(), url: m[2].replace(/:\w+/g, randomUUID()) });
     }
   }
   assert.ok(routes.length >= 9, `found only ${routes.length} mutating routes`);
   for (const r of routes) {
     const bare = await call(r.method, r.url);
-    assert.ok(bare.status === 400 || bare.status === 403, `${r.method} ${r.url} without a workspace answered ${bare.status}`);
+    assert.ok([400, 401, 403].includes(bare.status), `${r.method} ${r.url} without a workspace answered ${bare.status}`);
     const viaQuery = await call(r.method, `${r.url}?ws=${A}`);
-    assert.ok(viaQuery.status === 400 || viaQuery.status === 403, `${r.method} ${r.url}?ws= answered ${viaQuery.status}`);
+    assert.ok([400, 401, 403].includes(viaQuery.status), `${r.method} ${r.url}?ws= answered ${viaQuery.status}`);
   }
 });
 

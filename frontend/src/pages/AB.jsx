@@ -146,6 +146,7 @@ export default function AB() {
   const alive = useRef(true);
 
   useEffect(() => {
+    alive.current = true; // development mounts every page twice
     loadRecent();
     return () => { alive.current = false; clearTimeout(timer.current); };
   }, []);
@@ -207,7 +208,7 @@ export default function AB() {
         <p className="pc-h">2. Scenario</p>
         <div className="pc-grid g3" style={{ marginTop: 6 }}>
           {SCENARIOS.map((s) => (
-            <button key={s.id} onClick={() => setScenario(s)} className="pc-panel" aria-pressed={scenario.id === s.id} style={{ textAlign: 'left', cursor: 'pointer', background: scenario.id === s.id ? 'var(--accent-bg)' : '#fafafc', boxShadow: scenario.id === s.id ? '0 0 0 2px var(--accent)' : 'inset 0 0 0 1px var(--line)', transition: 'box-shadow .2s, background .2s' }}>
+            <button key={s.id} onClick={() => setScenario(s)} className="pc-panel" aria-pressed={scenario.id === s.id} style={{ textAlign: 'left', cursor: 'pointer', background: scenario.id === s.id ? 'var(--accent-bg)' : '#fcfaf6', boxShadow: scenario.id === s.id ? '0 0 0 2px var(--accent)' : 'inset 0 0 0 1px var(--line)', transition: 'box-shadow .2s, background .2s' }}>
               <p style={{ fontFamily: 'var(--display)', fontSize: 17, fontWeight: 600, letterSpacing: '-.02em', margin: 0 }}>{s.label}</p>
               <p className="pc-sub" style={{ marginTop: 6 }}>{s.desc}</p>
             </button>

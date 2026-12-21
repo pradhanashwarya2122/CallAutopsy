@@ -3,6 +3,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Link } from 'react-router-dom';
 import { api, ApiError } from '../lib/api';
 import { getWorkspaceId, isValidWorkspaceId, switchWorkspace } from '../lib/workspace';
+import { currentWorkspace, getProfile } from '../lib/session';
+import { BrandMark, HeadArt, MainNav, Pulse } from '../components/Brand';
 import { useLiveCallFeed } from '../hooks/useLiveCallFeed';
 import { useSampleLibrary } from '../hooks/useSampleLibrary';
 import { ClipboardIcon, WaveformIcon } from '../components/Icons';
@@ -13,11 +15,6 @@ import '../styles/dashboard.css';
 import '../styles/premium-motion.css';
 import '../styles/apple.css';
 
-const NAV = [
-  { label: 'Compare', to: '/ab' },
-  { label: 'Accuracy', to: '/analyze' },
-  { label: 'Monitor', to: '/ops' },
-];
 
 const RING = { stt: '#0a84ff', llm: '#34c759', tts: '#af52de', analysis: '#ff9f0a' };
 const STAGE_ORDER = ['stt', 'llm', 'tts'];
@@ -149,6 +146,7 @@ function WorkspaceChip() {
     if (window.confirm('Start a new empty workspace? Your current calls stay saved under your current key.')) switchWorkspace(null);
   };
 
+  if (getProfile()) return <span className="ap-ws"><Link className="ap-ws-btn" style={{ textDecoration: 'none' }} to="/account">{currentWorkspace()?.name ?? 'Account'}</Link></span>;
   return (
     <span className="ap-ws" ref={ref}>
       <button type="button" className="ap-ws-btn" aria-expanded={open} onClick={() => setOpen((o) => !o)} title="Your private workspace">
@@ -156,7 +154,7 @@ function WorkspaceChip() {
       </button>
       {open && (
         <div className="ap-pop" role="dialog" aria-label="Workspace">
-          <p><b>Your calls are private to this browser.</b> Nobody else can open them without this key. There is no login, so keep the key safe: clearing site data loses it, and anyone who has it can see your calls.</p>
+          <p><b>Your calls are private to this browser.</b> Clearing site data loses them, and anyone who has this key can see them. <Link to="/account">Create a free account</Link> to protect and keep them.</p>
           <input className="ap-input" readOnly value={id} onFocus={(e) => e.target.select()} aria-label="Workspace key" />
           <div className="row">
             <button type="button" className="ap-btn" onClick={copy}>{copied ? 'Copied' : 'Copy key'}</button>
@@ -184,10 +182,10 @@ function StatsRibbon({ summary }) {
       {finished >= 5 && (
         <span className={`ap-pill ${breached ? 'bad' : ''}`}>{breached ? `Failure rate above ${summary.sla_target_rate}% target` : 'Within failure target'}</span>
       )}
-      <span className="ap-stat" style={{ '--dot': '#1e88ff' }}>Calls<b>{summary.total_calls}</b></span>
+      <span className="ap-stat" style={{ '--dot': '#b3141d' }}>Calls<b>{summary.total_calls}</b></span>
       <span className="ap-stat" style={{ '--dot': '#e2372b' }}>Failed<b>{summary.failures}{finished > 0 ? ` (${summary.failure_rate.toFixed(0)}%)` : ''}</b></span>
-      <span className="ap-stat" style={{ '--dot': '#6a5cd6' }}>Avg time<b>{finished > 0 ? `${summary.avg_latency_s.toFixed(1)}s` : '—'}</b></span>
-      <span className="ap-stat" style={{ '--dot': '#f0a23a' }}>Spent<b>{formatUsd(summary.total_cost_usd)}</b></span>
+      <span className="ap-stat" style={{ '--dot': '#1d1d1f' }}>Avg time<b>{finished > 0 ? `${summary.avg_latency_s.toFixed(1)}s` : '—'}</b></span>
+      <span className="ap-stat" style={{ '--dot': '#b9b1a3' }}>Spent<b>{formatUsd(summary.total_cost_usd)}</b></span>
       <span className="ap-ribbon-note">{left} of {summary.daily_limit} analyses left today</span>
     </>
   );
@@ -482,7 +480,7 @@ function FaultFold({ value, onChange }) {
       {STAGE_FAULTS.includes(t) && <StageSelect value={value.stage} onChange={(stage) => set({ stage })} />}
       {t === 'bad_stt' && <Slider label="Corruption" min={10} max={100} step={5} value={value.corruptionPct} suffix="%" color="#e2372b" onChange={(v) => set({ corruptionPct: v })} />}
       {t === 'tts_glitch' && <Slider label="Reply kept" min={10} max={90} step={5} value={value.truncatePct} suffix="%" color="#6a5cd6" onChange={(v) => set({ truncatePct: v })} />}
-      {t === 'timeout' && <Slider label="Extra delay" min={500} max={8000} step={500} value={value.extraDelayMs} suffix="ms" color="#1e88ff" onChange={(v) => set({ extraDelayMs: v })} />}
+      {t === 'timeout' && <Slider label="Extra delay" min={500} max={8000} step={500} value={value.extraDelayMs} suffix="ms" color="#b3141d" onChange={(v) => set({ extraDelayMs: v })} />}
       {t === 'hallucination' && <Slider label="Temperature" min={0} max={2} step={0.1} value={value.temperature} color="#f08a24" onChange={(v) => set({ temperature: Number(v.toFixed(1)) })} />}
       {t === 'hallucination' && (
         <div className="ap-select">
@@ -502,7 +500,7 @@ function FaultFold({ value, onChange }) {
 function AboutBox({ hasCalls, faultOn }) {
   const KEY = 'callautopsy.aboutOpen';
   const stored = (() => { try { return localStorage.getItem(KEY); } catch { return null; } })();
-  const [open, setOpen] = useState(stored === null ? !hasCalls : stored === '1');
+  const [open, setOpen] = useState(stored === null ? !hasCalls && window.innerWidth > 640 : stored === '1');
   const toggle = () => { const n = !open; setOpen(n); try { localStorage.setItem(KEY, n ? '1' : '0'); } catch { /* storage unavailable */ } };
   return (
     <div className={`ap-about ${open ? 'open' : ''}`}>
@@ -628,7 +626,7 @@ function CallDetails({ detail, state, cases, selectedId, onSelect }) {
   const failed = detail?.status === 'failed';
   const running = detail && !detail.finished;
   return (
-    <section className={`ap-panel ${detail && state === 'ready' ? 'lit' : ''}`} style={{ '--a1': '#1e88ff', '--a2': '#6a5cd6' }}>
+    <section className={`ap-panel ${detail && state === 'ready' ? 'lit' : ''}`} style={{ '--a1': '#b3141d', '--a2': '#6a5cd6' }}>
       <div className="ap-dhead">
         <h2 className="ap-h">Call details</h2>
         <div className="ap-pn">
@@ -751,7 +749,7 @@ function StageTimeline({ detail, state }) {
   const failStage = stageOfFailure(detail);
   const firstMissing = STAGE_ORDER.find((k) => !by[k]);
   return (
-    <section className="ap-panel lit" style={{ '--a1': '#14a36f', '--a2': '#1e88ff' }}>
+    <section className="ap-panel lit" style={{ '--a1': '#14a36f', '--a2': '#b3141d' }}>
       <h2 className="ap-h">Where the time and money went</h2>
       <div className="ap-stages">
         {STAGE_ORDER.map((k, i) => {
@@ -1118,31 +1116,26 @@ export default function Dashboard() {
 
   return (
     <div className={`ap-root ap-full ${docked ? '' : 'is-hero'}`}>
-      <div className="ap-fig ap-fig-l" aria-hidden="true" />
-      <div className="ap-rail" style={{ top: 560 }} aria-hidden="true">Voice<br />Diagnostics<br />Autopsy</div>
-
       <div className="ap-topbar">
         <div className="ap-brand">
-          <i />CallAutopsy
+          <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 9, color: 'inherit', textDecoration: 'none' }}><BrandMark />CallAutopsy</Link>
           <span className={`ap-live ${connected ? 'on' : ''}`} title={connected ? 'Real-time updates connected' : 'Real-time updates unavailable; refreshing every few seconds'}>
             <span className="dot" />{connected ? 'Live' : 'Polling'}
           </span>
           <WorkspaceChip />
         </div>
-        <nav className="ap-nav" aria-label="Primary">
-          <span className="on" aria-current="page">Diagnose</span>
-          {NAV.map((n) => <Link key={n.to} to={n.to}>{n.label}</Link>)}
-          <Link to="/" className="ap-landing">About</Link>
-        </nav>
+        <MainNav className="ap-nav" active="Dashboard" />
       </div>
 
-      <header className="ap-head">
+      <header className="ap-head ca-head">
+        <HeadArt page="Dashboard" />
         <div>
-          <div className="ap-eyebrow">Voice-bot diagnostics</div>
-          <h1 className="ap-title">Find out why a call failed.</h1>
-          <p className="ap-tagline">Run a call through speech-to-text, the AI reply and text-to-speech. See which step broke, why, and what each step cost.</p>
+          <div className="ap-eyebrow">Simulator</div>
+          <h1 className="ap-title">Break a call on purpose.</h1>
+          <p className="ap-tagline">Run a call through speech-to-text, the AI reply and text-to-speech, and see which step broke, why, and what it cost. To check your own bot, use <Link to="/bot">My bot</Link>.</p>
           <AboutBox hasCalls={(summary?.total_calls ?? 0) > 0} faultOn={!!(fault?.type && fault.type !== 'none')} />
         </div>
+        <Pulse />
       </header>
 
       <div className="ap-meta"><StatsRibbon summary={summary} /></div>

@@ -30,13 +30,13 @@ blastRadiusRouter.post('/blast-radius', requireWorkspace, async (req, res) => {
             COUNT(*) FILTER (WHERE injected_fault IS NOT NULL)::int AS injected,
             AVG(total_cost_usd) FILTER (WHERE status='completed' AND injected_fault IS NULL AND total_cost_usd IS NOT NULL) AS avg_ok,
             AVG(total_cost_usd) FILTER (WHERE status='failed' AND total_cost_usd IS NOT NULL) AS avg_failed
-     FROM calls WHERE owner_id=$1 AND status IN ('completed','failed')`, [ws]);
+     FROM calls WHERE kind='pipeline' AND owner_id=$1 AND status IN ('completed','failed')`, [ws]);
   const sampleSize: number = t?.n ?? 0;
 
   const { rows: byFaultRows } = await query(
     `SELECT predicted_category AS fault_type, COUNT(*)::int AS n, AVG(total_cost_usd)::float AS avg_cost_usd,
             MIN(total_cost_usd)::float AS min_cost_usd, MAX(total_cost_usd)::float AS max_cost_usd
-     FROM calls WHERE owner_id=$1 AND status='failed' AND total_cost_usd IS NOT NULL AND predicted_category IS NOT NULL
+     FROM calls WHERE kind='pipeline' AND owner_id=$1 AND status='failed' AND total_cost_usd IS NOT NULL AND predicted_category IS NOT NULL
      GROUP BY predicted_category ORDER BY COUNT(*) DESC, predicted_category`, [ws]);
 
   const { rows: stageRows } = await query(

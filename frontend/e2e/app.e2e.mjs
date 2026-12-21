@@ -67,7 +67,14 @@ async function startAndWait(page, ws, trigger, label) {
   await sleep(800);
   return (await api(ws, `/calls/${call.id}`)).json;
 }
-const selectSample = async (page, id) => { await page.selectOption('select[aria-label="Demo call"]', `${id}.wav`); await sleep(200); };
+const manifest = JSON.parse(fs.readFileSync(path.join(SAMPLES, 'manifest.json'), 'utf8')).samples;
+const selectSample = async (page, id) => {
+  const { group } = manifest.find((m) => m.id === `${id}.wav`);
+  await page.click(`[aria-label="Demo call categories"] button:has-text("${{ core: 'Basic', stress: 'Stress', quick: 'Quick' }[group]}")`);
+  const at = manifest.filter((m) => m.group === group).findIndex((m) => m.id === `${id}.wav`);
+  await page.locator('[aria-label="Demo calls"] [role=option]').nth(at).click();
+  await sleep(200);
+};
 const runSample = (page) => page.click('button:has-text("Analyze this call")');
 
 // ================================================================== 1. first visit
@@ -77,8 +84,8 @@ await sleep(800);
 const wsA = await wsOf(pa);
 ok('first visit: the dashboard renders and a workspace id exists', !!wsA && (await txt(pa)).length > 300);
 let t = await txt(pa, '.ap-root');
-ok('first visit: empty, not fabricated (no calls, zero counts, no stray demo numbers)', /No calls yet/i.test(t) && /Calls\s*0/i.test(t) && !/\b482\b|28\.4%|1\.84/i.test(t), t.slice(0, 200));
-const groups = await pa.$$eval('select[aria-label="Demo call"] optgroup', (gs) => gs.map((g) => [g.label.replace(/\s*\(\d+\)/, ''), g.children.length]));
+ok('first visit: empty, not fabricated (no calls, zero counts, no stray demo numbers)', /Calls\s*0/i.test(t) && /Failed\s*0/i.test(t) && !/\b482\b|28\.4%|1\.84/i.test(t), t.slice(0, 200));
+const groups = await pa.$$eval('[aria-label="Demo call categories"] button', (bs) => bs.map((b) => [b.innerText.replace(/[\s\d]+$/, ''), Number(/\d+$/.exec(b.innerText.trim())?.[0])]));
 ok('demo calls are grouped: 5 core, 10 stress, 4 quick', JSON.stringify(groups) === JSON.stringify([['Basic', 5], ['Stress', 10], ['Quick', 4]]), JSON.stringify(groups));
 ok('WebSocket connects (Live)', !!(await waitFor(async () => pa.$('.ap-live.on'), 8000)));
 
@@ -116,6 +123,7 @@ for (const fault of ['timeout', 'bad_stt']) {
     ok(`fault ${fault}: injected_fault is stored`, r.call.injected_fault === fault, r.call.injected_fault);
     ok(`fault ${fault}: it is diagnosed as ${fault}`, r.call.predicted_category === fault && r.call.status === 'failed', `${r.call.predicted_category} ${r.call.status}`);
     t = await txt(pa, '.ap-root');
+    if (process.env.SHOTS && fault === 'bad_stt') { await pa.setViewportSize({ width: 1360, height: 850 }); await pa.evaluate(() => document.querySelector('.ap-verdict')?.scrollIntoView({ block: 'center' })); await sleep(1500); await pa.screenshot({ path: path.join(process.env.SHOTS, 'simulator.png') }); await pa.setViewportSize({ width: 1440, height: 1100 }); }
     ok(`fault ${fault}: the page shows a failed verdict`, /failed|broke|went wrong|Cause/i.test(t), t.slice(0, 160));
   }
 }
@@ -160,7 +168,7 @@ await B.page.goto(`${APP}/app`, { waitUntil: 'networkidle' });
 await sleep(800);
 const wsB = await wsOf(B.page);
 t = await txt(B.page, '.ap-root');
-ok('workspace B starts empty and does not see A\'s calls', wsB !== wsA && /No calls yet/i.test(t), t.slice(0, 150));
+ok('workspace B starts empty and does not see A\'s calls', wsB !== wsA && /Calls\s*0/i.test(t), t.slice(0, 150));
 if (s4) {
   await B.page.goto(`${APP}/calls/${s4.call.id}`, { waitUntil: 'networkidle' });
   await sleep(1200);
@@ -191,15 +199,11 @@ await C.ctx.close();
 await pa.goto(`${APP}/analyze?tab=blast-radius`, { waitUntil: 'networkidle' });
 await sleep(800);
 const volume = Number(await pa.$eval('input[type=number]', (el) => el.value));
-const blast = (await api(wsA, '/blast-radius', { method: 'POST', body: JSON.stringify({ callsPerDay: volume }) })).json;
-await pa.click('button:has-text("Project")');
-await waitFor(async () => has(await txt(pa), 'Sample size') || has(await txt(pa), 'no finished calls') || has(await txt(pa), 'None of your'), 15000);
+const rate = Number(await pa.$eval('input[aria-label="Assumed failure rate percent"]', (el) => el.value));
+const blast = (await api(wsA, '/blast-radius', { method: 'POST', body: JSON.stringify({ callsPerDay: volume, failureRatePct: rate }) })).json;
+await sleep(1000);
 t = await txt(pa);
-if (blast.projection.length) {
-  ok('blast radius: sample size and every per-fault observed rate equal the API values', has(t, `Sample size ${blast.sampleSize}`) && blast.projection.every((p) => has(t, p.faultType) && t.includes(`${(p.observedFailureRate * 100).toFixed(1)}%`)), t.slice(0, 300));
-} else {
-  ok('blast radius: says plainly that there is no failure cost to project', /None of your|no finished calls/i.test(t), t.slice(0, 200));
-}
+ok('cost at scale: the page shows the call count and failures the API computed', t.includes(blast.monthlyCalls.toLocaleString('en-US')) && t.includes(Math.round(blast.monthlyFailures).toLocaleString('en-US')), JSON.stringify(blast).slice(0, 250));
 await pa.goto(`${APP}/analyze?tab=hallucination`, { waitUntil: 'networkidle' });
 await sleep(800);
 t = await txt(pa);

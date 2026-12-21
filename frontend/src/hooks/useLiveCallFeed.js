@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { WS_URL, connectivity } from '../lib/api';
+import { wsUrl, connectivity } from '../lib/api';
 
 /*
   Subscribes to the backend's /ws WebSocket and exposes:
@@ -30,7 +30,7 @@ export function useLiveCallFeed({ max = 200 } = {}) {
     const open = () => {
       if (cancelled) return;
       try {
-        const ws = new WebSocket(WS_URL);
+        const ws = new WebSocket(wsUrl());
         wsRef.current = ws;
 
         ws.onopen = () => {
@@ -61,7 +61,7 @@ export function useLiveCallFeed({ max = 200 } = {}) {
           timerRef.current = setTimeout(open, delay);
         };
       } catch (e) {
-        connectivity.lastError = `ws ${WS_URL} → ${e?.message || e}`;
+        connectivity.lastError = `live updates: ${e?.message || e}`;
       }
     };
 

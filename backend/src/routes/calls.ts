@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type Request, type Response } from 'express';
 import multer from 'multer';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -11,11 +11,12 @@ import { requireWorkspace, workspaceId, ownsCall } from '../auth/workspace.js';
 import { ALL_FAULTS, type FaultType } from '../pipeline/faultInjection.js';
 
 export { MAX_UPLOAD_BYTES, DAILY_CALL_LIMIT } from '../limits.js';
-import { MAX_UPLOAD_BYTES, DAILY_CALL_LIMIT } from '../limits.js';
+import { MAX_UPLOAD_BYTES, dailyLimit, dailyUsage } from '../limits.js';
 import type { InputSource } from '../pipeline/orchestrator.js';
 import { redactDeep, redactPII } from '../redaction/piiRedactor.js';
 import { getSlaConfig } from '../sla/monitor.js';
 import { ipAllows } from '../abuse.js';
+import { findExample, readExample } from '../botcheck/examples.js';
 
 const AUDIO_EXT = new Set(['wav', 'mp3', 'm4a', 'mp4', 'ogg', 'oga', 'webm', 'flac', 'aac', 'mpeg', 'mpga']);
 const EXT_FROM_MIME: Record<string, string> = {
@@ -40,7 +41,7 @@ export function rateLimited(key: string, minMs = 10000): boolean {
 }
 
 // Filename comes from the client, so never trust it as a path component.
-function audioExt(originalName: string | undefined, mime: string | undefined): string | null {
+export function audioExt(originalName: string | undefined, mime: string | undefined): string | null {
   const fromName = originalName?.includes('.') ? originalName.split('.').pop()!.toLowerCase() : '';
   if (AUDIO_EXT.has(fromName)) return fromName === 'mpeg' || fromName === 'mpga' ? 'mp3' : fromName;
   const fromMime = EXT_FROM_MIME[(mime ?? '').split(';')[0].trim().toLowerCase()];
@@ -119,15 +120,12 @@ callsRouter.post('/calls', requireWorkspace, upload.single('audio'), async (req,
   }
 
   // Limits run after validation so a rejected upload does not use up the user's slot.
-  const { rows: usage } = await query(
-    `SELECT COUNT(*)::int AS n FROM calls WHERE owner_id=$1 AND started_at > now() - interval '24 hours'`,
-    [ws],
-  );
-  if ((usage[0]?.n ?? 0) >= DAILY_CALL_LIMIT) {
+  const limit = await dailyLimit(ws);
+  if ((await dailyUsage(ws)) >= limit) {
     return res.status(429).json({
       error: 'daily_limit',
-      limit: DAILY_CALL_LIMIT,
-      message: `Daily limit of ${DAILY_CALL_LIMIT} analyses reached. It resets on a rolling 24-hour window.`,
+      limit,
+      message: `Daily limit of ${limit} analyses reached. It resets on a rolling 24-hour window.`,
     });
   }
   const budget = await budgetGuard();
@@ -161,7 +159,7 @@ callsRouter.post('/calls', requireWorkspace, upload.single('audio'), async (req,
 
 callsRouter.get('/calls', requireWorkspace, async (req, res) => {
   const ws: string = res.locals.workspaceId;
-  const filters = ['owner_id = $1'];
+  const filters = ['owner_id = $1', "kind = 'pipeline'"];
   const params: any[] = [ws];
   const push = (frag: string, val: any) => {
     params.push(val);
@@ -194,8 +192,8 @@ callsRouter.get('/me/summary', requireWorkspace, async (_req, res) => {
        COUNT(*) FILTER (WHERE status IN ('queued','in_progress'))::int AS in_flight,
        COALESCE(AVG(EXTRACT(EPOCH FROM (ended_at - started_at))) FILTER (WHERE ended_at IS NOT NULL), 0)::float AS avg_latency_s,
        COALESCE(SUM(total_cost_usd), 0)::float AS total_cost_usd,
-       COUNT(*) FILTER (WHERE started_at > now() - interval '24 hours')::int AS used_24h
-     FROM calls WHERE owner_id=$1`,
+       (SELECT COUNT(*)::int FROM calls WHERE owner_id=$1 AND started_at > now() - interval '24 hours') AS used_24h
+     FROM calls WHERE owner_id=$1 AND kind='pipeline'`,
     [ws],
   );
   const sla = await getSlaConfig(ws);
@@ -210,7 +208,7 @@ callsRouter.get('/me/summary', requireWorkspace, async (_req, res) => {
     total_cost_usd: r.total_cost_usd,
     sla_target_rate: sla.max_failure_rate_pct,
     daily_used: r.used_24h,
-    daily_limit: DAILY_CALL_LIMIT,
+    daily_limit: await dailyLimit(ws),
     max_upload_bytes: MAX_UPLOAD_BYTES,
   });
 });
@@ -242,9 +240,21 @@ callsRouter.get('/calls/:id', async (req, res) => {
 callsRouter.get('/calls/:id/audio/:kind', async (req, res) => {
   if (!(await ownsCall(req.params.id, workspaceId(req)))) return res.status(404).json({ error: 'not_found' });
   const kind = req.params.kind === 'tts' ? 'tts' : 'input';
-  const audio = await readAudio(req.params.id, kind);
+  const example = findExample((await query("SELECT sample_id FROM calls WHERE id=$1 AND kind='bot_call'", [req.params.id])).rows[0]?.sample_id);
+  const audio = example ? { buf: await readExample(example.id), contentType: 'audio/wav' } : await readAudio(req.params.id, kind);
   if (!audio) return res.status(404).json({ error: 'not_found' });
   res.setHeader('Content-Type', audio.contentType);
   res.setHeader('Cache-Control', 'private, max-age=300');
-  res.send(audio.buf);
+  sendRange(req, res, audio.buf);
 });
+
+// Players ask for parts of a file so they can jump to a moment in it; Safari refuses to play without this.
+function sendRange(req: Request, res: Response, buf: Buffer) {
+  res.setHeader('Accept-Ranges', 'bytes');
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.header('range') ?? '');
+  if (!m || (!m[1] && !m[2])) return res.send(buf);
+  const start = m[1] ? Number(m[1]) : Math.max(0, buf.length - Number(m[2]));
+  const end = m[1] && m[2] ? Math.min(Number(m[2]), buf.length - 1) : buf.length - 1;
+  if (start > end) return res.status(416).setHeader('Content-Range', `bytes */${buf.length}`).end();
+  res.status(206).setHeader('Content-Range', `bytes ${start}-${end}/${buf.length}`).send(buf.subarray(start, end + 1));
+}

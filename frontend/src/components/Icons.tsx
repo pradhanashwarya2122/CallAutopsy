@@ -29,36 +29,6 @@ export function WaveformIcon({ size = 16, className = '' }: IconProps) {
   );
 }
 
-export function StethoscopeIcon({ size = 16, className = '' }: IconProps) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" className={`${base} ${className}`}>
-      <path d="M6 3v6a4 4 0 0 0 8 0V3" />
-      <line x1="6" y1="3" x2="8" y2="3" />
-      <line x1="12" y1="3" x2="14" y2="3" />
-      <path d="M10 13v3a4 4 0 0 0 8 0v-2" />
-      <circle cx="18" cy="10" r="2" />
-    </svg>
-  );
-}
-
-export function AlertIcon({ size = 16, className = '' }: IconProps) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" className={`${base} ${className}`}>
-      <path d="M12 3 2 20h20L12 3z" />
-      <line x1="12" y1="10" x2="12" y2="14" />
-      <line x1="12" y1="17" x2="12" y2="17.01" />
-    </svg>
-  );
-}
-
-export function CheckIcon({ size = 16, className = '' }: IconProps) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" className={`${base} ${className}`}>
-      <path d="M5 12l5 5 9-11" />
-    </svg>
-  );
-}
-
 export function PlayIcon({ size = 16, className = '' }: IconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" className={`${base} ${className}`}>
