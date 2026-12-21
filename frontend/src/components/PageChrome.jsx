@@ -62,7 +62,8 @@ const CSS = `
 .pc-tagline{margin:12px 0 0;font-size:19px;line-height:1.42;color:var(--mute);max-width:44em;letter-spacing:-.01em}
 
 .pc-body{margin-top:32px;position:relative;z-index:1;animation:pc-in .5s var(--ease) both}
-@keyframes pc-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+/* movement only: content must never be invisible while it waits for an animation */
+@keyframes pc-in{from{transform:translateY(6px)}to{transform:none}}
 
 /* cards */
 .pc-panel{background:var(--panel);border:0;border-radius:18px;padding:22px 24px;min-width:0;box-shadow:var(--shadow)}
@@ -161,7 +162,10 @@ const CSS = `
 .pc-cell-bad{background:var(--red-bg);color:var(--red);font-weight:600}
 
 @media (max-width:640px){
-  .pc-nav a,.pc-nav .on{padding:6px 10px;font-size:13px}
+  .pc-nav{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:0;overflow-x:auto;scrollbar-width:none}
+  .pc-nav::-webkit-scrollbar{display:none}
+  .pc-nav a,.pc-nav .on{padding:8px 6px;font-size:13px;flex:none}
+  .pc-nav .pc-landing{margin-left:0}
   .pc-panel{padding:18px}
   .pc-head{margin-top:28px}
   .pc-tagline{font-size:17px}

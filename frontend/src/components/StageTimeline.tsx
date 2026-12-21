@@ -21,7 +21,7 @@ export function StageTimeline({ stages }: { stages: Stage[] }) {
         const ok = s.status === 'ok';
         return (
           <div key={i}>
-            <div className="flex items-baseline justify-between gap-3 text-sm">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
               <span className="font-medium">
                 {NAME[s.stage] ?? s.stage}
                 <span className="ml-2 font-normal" style={{ color: 'var(--mut)' }}>{s.provider ?? ''}</span>

@@ -28,18 +28,18 @@ function Shell({ children }: { children: React.ReactNode }) {
           WebkitBackdropFilter: 'saturate(180%) blur(20px)',
         }}
       >
-        <div className="max-w-6xl mx-auto px-6 h-14 flex items-center gap-6">
+        <div className="max-w-6xl mx-auto px-6 py-2.5 min-h-14 flex flex-wrap items-center gap-x-6 gap-y-1">
           <Link to="/" className="flex items-center gap-2" title="About CallAutopsy" style={{ color: 'var(--ink)' }}>
             <span style={{ width: 22, height: 22, borderRadius: 7, background: 'linear-gradient(135deg,#ff453a,#ff9f0a)' }} />
             <span className="text-[17px] font-semibold tracking-tight">CallAutopsy</span>
           </Link>
-          <nav className="flex gap-0.5 text-sm ml-auto flex-wrap items-center">
+          <nav className="flex gap-0.5 text-[13px] sm:text-sm w-full sm:w-auto sm:ml-auto justify-between items-center">
             {NAV.map(([to, label]) => (
               <NavLink
                 key={to}
                 to={to}
                 end={to === '/app'}
-                className="px-3.5 py-1.5 rounded-full font-medium transition-colors hover:bg-black/5"
+                className="shrink-0 px-1.5 sm:px-3.5 py-1.5 rounded-full font-medium transition-colors hover:bg-black/5"
                 style={({ isActive }) => ({
                   color: isActive ? 'var(--ink)' : '#424245',
                   background: isActive ? 'rgba(0,0,0,0.07)' : undefined,
@@ -48,7 +48,7 @@ function Shell({ children }: { children: React.ReactNode }) {
                 {label}
               </NavLink>
             ))}
-            <Link to="/" className="ml-2 px-3.5 py-1.5 rounded-full font-medium hover:bg-blue-50" style={{ color: 'var(--accent)' }}>
+            <Link to="/" className="shrink-0 sm:ml-2 px-1.5 sm:px-3.5 py-1.5 rounded-full font-medium hover:bg-blue-50" style={{ color: 'var(--accent)' }}>
               About
             </Link>
           </nav>

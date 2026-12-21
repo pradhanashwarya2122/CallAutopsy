@@ -68,3 +68,7 @@ tmp/
 *.pem
 *.key
 secrets/
+
+# local voice recording kit
+voice-pack/
+voice-pack.zip

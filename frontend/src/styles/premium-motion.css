@@ -35,7 +35,8 @@
 .ap-stage-wrap.hero .ap-analyze-shell .ap-h { font-size: 22px; text-align: center; }
 .ap-stage-wrap.hero .ap-analyze-shell .ap-step { text-align: center; }
 
-@keyframes heroIn { from { opacity: 0; transform: translateY(28px) scale(.97); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+/* Entrances move but never hide, so a slow or backgrounded tab still shows everything at once. */
+@keyframes heroIn { from { transform: translateY(6px); } to { transform: none; } }
 @keyframes heroGlow { 50% { box-shadow: 0 0 0 1px rgba(30,136,255,.32), 0 34px 80px -20px rgba(30,80,200,.42), 0 10px 24px -10px rgba(0,0,0,.14); } }
 @keyframes haloBreath { 50% { opacity: .65; transform: scale(1.03); } }
 
@@ -52,11 +53,10 @@
 /* ================= ENTRANCES ================= */
 .ap-reveal { animation: slideInR .7s .3s var(--ease-out) both; }
 .ap-reveal-l { animation: slideInL .7s .45s var(--ease-out) both; }
-@keyframes slideInR { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: none; } }
-@keyframes slideInL { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
-@keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-@keyframes popIn { 0% { opacity: 0; transform: scale(.9); } 60% { transform: scale(1.03); } 100% { opacity: 1; transform: none; } }
-
+@keyframes slideInR { from { transform: translateX(8px); } to { transform: none; } }
+@keyframes slideInL { from { transform: translateX(-8px); } to { transform: none; } }
+@keyframes riseIn { from { transform: translateY(6px); } to { transform: none; } }
+@keyframes popIn { from { transform: scale(.98); } to { transform: none; } }
 .ap-topbar { animation: riseIn .6s var(--ease-out) both; }
 .ap-head > div > * { animation: riseIn .7s var(--ease-out) both; }
 .ap-head > div > *:nth-child(1) { animation-delay: .05s; }
@@ -103,7 +103,7 @@
 @keyframes growY { from { transform: scaleY(.1); } to { transform: scaleY(1); } }
 .ap-bars i { transition: background-color .2s var(--ease-soft); }
 .ap-donut { animation: donutIn .9s var(--ease-out) both; }
-@keyframes donutIn { from { opacity: 0; transform: rotate(-120deg) scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes donutIn { from { transform: rotate(-30deg); } to { transform: none; } }
 .ap-tag, .ap-badge, .ap-pill { animation: popIn .4s var(--ease-snap) both; }
 
 /* ================= POPOVERS, TOASTS, FOLDS ================= */

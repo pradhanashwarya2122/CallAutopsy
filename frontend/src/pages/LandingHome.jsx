@@ -59,8 +59,8 @@ const EVIDENCE = [
 ];
 
 const USE_CASES = [
-  { t: 'STT bake-off', d: 'Deepgram vs Whisper on the same clip, with or without a fault.' },
-  { t: 'LLM cost vs quality', d: 'gpt-4o-mini vs gpt-4o, with failures and cost per call side by side.' },
+  { t: 'Compare speech-to-text', d: 'Deepgram vs Whisper on the same clip, with or without a fault.' },
+  { t: 'Compare AI models', d: 'gpt-4o-mini vs gpt-4o, with failures and cost per call side by side.' },
   { t: 'Regression check', d: 'Run the same demo call again after a config change.' },
   { t: 'Resilience testing', d: 'See which injected fault hurts your stack most.' },
 ];
@@ -306,10 +306,10 @@ const CSS = `
 .lp .sec>.bgart,.lp .con>.bgart{transform:translate3d(0,var(--py,0px),0);will-change:transform}
 .lp .hero h1 .ln{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
 .lp .hero h1 .ln>*{display:block;animation:rise 1.1s cubic-bezier(.2,.8,.2,1) both}.lp .hero h1 .ln:nth-child(2)>*{animation-delay:.14s}
-@keyframes rise{from{transform:translateY(105%)}}
+@keyframes rise{from{transform:translateY(12%)}}
 .lp .copy>.sub,.lp .copy>.btns,.lp .copy>.facts{animation:fup .9s cubic-bezier(.2,.8,.2,1) both}.lp .copy>.sub{animation-delay:.35s}.lp .copy>.btns{animation-delay:.5s}.lp .copy>.facts{animation-delay:.65s}
-@keyframes fup{from{opacity:0;transform:translateY(16px)}}
-.lp .art img{animation:artIn 1.8s ease both}@keyframes artIn{from{opacity:0}}
+@keyframes fup{from{transform:translateY(8px)}}
+.lp .art img{animation:artIn 1.8s ease both}@keyframes artIn{from{opacity:.6}}
 .lp .case{animation:print 1s cubic-bezier(.3,.7,.2,1) .5s both}
 @keyframes print{from{clip-path:inset(0 -80px 100% -80px)}to{clip-path:inset(-80px)}}
 .lp .rep .body{animation:swap .45s cubic-bezier(.2,.8,.2,1)}@keyframes swap{from{opacity:0;transform:translateY(8px)}}
@@ -420,6 +420,11 @@ const CSS = `
 .lp.lp .foot{font-family:inherit;color:var(--mut)}
 .lp.lp .case{font-family:-apple-system,BlinkMacSystemFont,'Inter','Segoe UI',system-ui,sans-serif}
 .lp.lp .tb{background:#f2f2f4;border-radius:4px}
+.lp.lp .ch{border-bottom:1px solid var(--line)}
+.lp.lp .sts,.lp.lp .axis,.lp.lp .cfoot,.lp.lp .evd h6,.lp.lp .vd small{font-family:inherit;font-size:12px;letter-spacing:0;text-transform:none;color:var(--mut)}
+.lp.lp .sts.bad{color:var(--red)}.lp.lp .sts.ok{color:var(--ok)}
+.lp.lp .vd small{color:#a12a26}
+.lp.lp .vd{border:0;border-radius:12px}
 .lp.lp .tax .x,.lp.lp .tax .note,.lp.lp .ev small,.lp.lp .cs .m,.lp.lp .trade small{font-family:inherit}
 
 `;
@@ -542,7 +547,7 @@ function Hero({ enter }) {
   const vp = ease(vT / 900);
   const verdict = vT > 0;
   const hit = T >= d.runEnd && T < d.runEnd + 450;
-  const status = !d.failed ? 'RUNNING' : aT < 0 ? 'FAILURE DETECTED' : !verdict ? 'ANALYZING' : 'AUTOPSY COMPLETE';
+  const status = !d.failed ? 'Running' : aT < 0 ? 'Failure found' : !verdict ? 'Analyzing' : 'Done';
   const pc = !d.failed ? '' : verdict ? 'ok' : 'bad';
   const [fx, fy] = NODES[f.s];
   const cause = f.n.slice(0, Math.ceil(f.n.length * clamp(vT / 500, 0, 1)));
@@ -676,7 +681,7 @@ function Walk({ fi, setFi, enter }) {
   }, [auto, seen, reduced]);
 
   const go = (s) => { setAuto(false); setStep(s); };
-  const status = ['CONFIGURING', 'RUNNING', 'FAILED', 'AUTOPSY COMPLETE'][step];
+  const status = ['Setting up', 'Running', 'Failed', 'Done'][step];
   const bar = (j) => {
     const dies = j === f.s, live = j <= f.s;
     return (

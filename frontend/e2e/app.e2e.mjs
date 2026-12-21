@@ -79,7 +79,7 @@ ok('first visit: the dashboard renders and a workspace id exists', !!wsA && (awa
 let t = await txt(pa, '.ap-root');
 ok('first visit: empty, not fabricated (no calls, zero counts, no stray demo numbers)', /No calls yet/i.test(t) && /Calls\s*0/i.test(t) && !/\b482\b|28\.4%|1\.84/i.test(t), t.slice(0, 200));
 const groups = await pa.$$eval('select[aria-label="Demo call"] optgroup', (gs) => gs.map((g) => [g.label.replace(/\s*\(\d+\)/, ''), g.children.length]));
-ok('demo calls are grouped: 5 core, 10 stress, 4 quick', JSON.stringify(groups) === JSON.stringify([['Core scenarios', 5], ['Stress tests', 10], ['Quick clips', 4]]), JSON.stringify(groups));
+ok('demo calls are grouped: 5 core, 10 stress, 4 quick', JSON.stringify(groups) === JSON.stringify([['Basic', 5], ['Stress', 10], ['Quick', 4]]), JSON.stringify(groups));
 ok('WebSocket connects (Live)', !!(await waitFor(async () => pa.$('.ap-live.on'), 8000)));
 
 // ================================================================== 2. a two-voice stress call: what the page shows must equal what the API stored

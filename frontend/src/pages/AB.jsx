@@ -13,9 +13,9 @@ import { REFERENCE } from '../lib/reference';
    ============================================================ */
 
 const SCENARIOS = [
-  { id: 'stt_bake_off', label: 'STT bake-off', desc: 'Deepgram nova-3 vs OpenAI Whisper on the same call.', configA: { preferredSttProvider: 'deepgram' }, configB: { preferredSttProvider: 'whisper' } },
-  { id: 'llm_cost_quality', label: 'LLM cost vs quality', desc: 'gpt-4o-mini vs gpt-4o answering the same call.', configA: { llmModel: 'gpt-4o-mini' }, configB: { llmModel: 'gpt-4o' } },
-  { id: 'combined', label: 'Fast + cheap vs premium', desc: 'Deepgram + gpt-4o-mini vs Whisper + gpt-4o.', configA: { preferredSttProvider: 'deepgram', llmModel: 'gpt-4o-mini' }, configB: { preferredSttProvider: 'whisper', llmModel: 'gpt-4o' } },
+  { id: 'stt_bake_off', label: 'Speech-to-text', desc: 'Deepgram nova-3 vs OpenAI Whisper on the same call.', configA: { preferredSttProvider: 'deepgram' }, configB: { preferredSttProvider: 'whisper' } },
+  { id: 'llm_cost_quality', label: 'AI model', desc: 'gpt-4o-mini vs gpt-4o answering the same call.', configA: { llmModel: 'gpt-4o-mini' }, configB: { llmModel: 'gpt-4o' } },
+  { id: 'combined', label: 'Budget vs premium', desc: 'Deepgram + gpt-4o-mini vs Whisper + gpt-4o.', configA: { preferredSttProvider: 'deepgram', llmModel: 'gpt-4o-mini' }, configB: { preferredSttProvider: 'whisper', llmModel: 'gpt-4o' } },
 ];
 const FAULTS = ['none', 'bad_stt', 'hallucination', 'tts_glitch', 'timeout', 'user_hangup', 'network_drop', 'exception'];
 const pretty = (s) => String(s || '').replace(/_/g, ' ');

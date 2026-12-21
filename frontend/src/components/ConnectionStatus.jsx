@@ -9,18 +9,22 @@ import { api, BASE, connectivity } from '../lib/api';
 export default function ConnectionStatus() {
   const [tone, setTone] = useState('checking');
   const [hidden, setHidden] = useState(false);
+  const [slow, setSlow] = useState(false);
   const [error, setError] = useState('');
 
   // One-time probe + subscribe to connectivity state
   useEffect(() => {
     let cancelled = false;
     let hideTimer;
+    // A healthy, fast connection is not news: only speak up when the first check is slow or fails.
+    const slowTimer = setTimeout(() => setSlow(true), 2500);
 
     const probe = async () => {
       try {
         const r = await fetch(BASE + '/health', { cache: 'no-store', signal: AbortSignal.timeout(10_000) });
         const body = await r.json().catch(() => ({}));
         if (cancelled) return;
+        clearTimeout(slowTimer);
         if (r.ok && body?.ready) {
           setTone('ok');
           hideTimer = setTimeout(() => setHidden(true), 4000);
@@ -51,12 +55,13 @@ export default function ConnectionStatus() {
 
     return () => {
       cancelled = true;
+      clearTimeout(slowTimer);
       if (hideTimer) clearTimeout(hideTimer);
       connectivity.listeners.delete(listener);
     };
   }, []);
 
-  if (hidden) return null;
+  if (hidden || (!slow && (tone === 'checking' || tone === 'ok'))) return null;
 
   const palette = {
     checking: { dot: '#aeaeb2', label: 'Connecting…',        sub: 'Waking up the analysis server' },

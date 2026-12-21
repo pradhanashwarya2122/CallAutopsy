@@ -4,7 +4,7 @@ export const CATEGORY_LABEL = {
   clear: 'Clean baseline', hesitant: 'Hesitant speech', noisy_slow: 'Slow + noisy', interruptions: 'Interruptions',
   telephone: 'Phone quality', cafe: 'Café noise', corrections: 'Self-corrections', ambiguity: 'Ambiguity', maximum: 'Maximum stress',
 };
-export const GROUP_LABEL = [['core', 'Core scenarios'], ['stress', 'Stress tests'], ['quick', 'Quick clips']];
+export const GROUP_LABEL = [['core', 'Basic'], ['stress', 'Stress'], ['quick', 'Quick']];
 
 // [[heading, samples], ...] in display order, skipping empty groups.
 export function groupSamples(samples) {

@@ -67,7 +67,7 @@
 .ap-root .ap-stage-wrap.hero .ap-analyze-shell{border-radius:22px;box-shadow:var(--shadow-lg);animation:apIn .6s var(--ease) both}
 .ap-root .ap-stage-wrap.hero .ap-analyze-shell::before{display:none}
 .ap-root .ap-stage-wrap.hero .ap-analyze-shell .ap-h{font-size:24px}
-@keyframes apIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes apIn{from{transform:translateY(6px)}to{transform:none}}
 
 /* ---------- labels that were ALL CAPS MONO ---------- */
 .ap-root .ap-step,.ap-root .ap-h3,.ap-root .ap-or,.ap-root .ap-fold>summary,.ap-root .ap-transcript small,
@@ -120,7 +120,7 @@
 
 /* ---------- segmented tabs ---------- */
 .ap-root .ap-tabs{display:inline-flex;flex-wrap:wrap;gap:2px;padding:3px;border:0;border-radius:11px;background:rgba(0,0,0,.06);margin-top:14px}
-.ap-root .ap-tabs button{font-family:var(--sans);font-size:13px;font-weight:500;border:0;border-radius:8px;background:none;padding:6px 14px;margin:0;color:var(--ink)}
+.ap-root .ap-tabs button{font-family:var(--sans);font-size:13px;font-weight:500;border:0;border-radius:8px;background:none;padding:6px 12px;white-space:nowrap;margin:0;color:var(--ink)}
 .ap-root .ap-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
 .ap-root .ap-tabs button i,.ap-root .ap-tabs button.on i{color:var(--mute)}
 
@@ -217,6 +217,10 @@
 .ap-root .ap-drop:hover svg{transform:none}
 
 @media (max-width:640px){
+  .ap-root .ap-nav{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:0;overflow-x:auto;scrollbar-width:none}
+  .ap-root .ap-nav::-webkit-scrollbar{display:none}
+  .ap-root .ap-nav a,.ap-root .ap-nav .on{padding:8px 6px;font-size:13px;flex:none}
+  .ap-root .ap-nav .ap-landing{margin-left:0;padding:8px 6px}
   .ap-root .ap-head{margin-top:28px}
   .ap-root .ap-tagline{font-size:17px}
   .ap-root .ap-panel{padding:18px}

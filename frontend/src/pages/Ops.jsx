@@ -129,7 +129,7 @@ function SLASettings() {
             <p style={{ fontFamily: 'var(--serif)', fontSize: 22, fontWeight: 500, margin: '4px 0 0' }}>
               {error && !state ? 'Unavailable' : !state ? 'Loading…' : state.total === 0 ? 'No calls yet' : breached ? 'Breached' : state.total < 5 ? 'Too few calls to judge' : 'Healthy'}
               {state && (
-                <span className="mono" style={{ fontSize: 13, color: 'var(--mute)', marginLeft: 14 }}>
+                <span style={{ display: 'block', fontSize: 14, fontWeight: 400, color: 'var(--mute)', marginTop: 4 }}>
                   {state.total ? `${state.failed} of ${state.total} calls failed (${state.observed.toFixed(1)}%)` : 'no finished calls'} in the last {state.windowMinutes} min · threshold {state.threshold}%
                 </span>
               )}
