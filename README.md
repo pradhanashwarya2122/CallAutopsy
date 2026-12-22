@@ -4,9 +4,15 @@
 
 **Find out why a voice-bot call went wrong.**
 
-[Open the live app](https://callautopsy.pages.dev/) · [Check a call](https://callautopsy.pages.dev/bot) · [Try the simulator](https://callautopsy.pages.dev/app)
+[Watch the demo](https://www.youtube.com/watch?v=o3o-ZuchlVc) · [Open the live app](https://callautopsy.pages.dev/) · [Check a call](https://callautopsy.pages.dev/bot) · [Try the simulator](https://callautopsy.pages.dev/app)
 
 ![The CallAutopsy home page: "Your voice agent failed. Find out exactly why."](docs/screenshots/landing.webp)
+
+## Watch the demo
+
+[![Play the 90-second CallAutopsy demo on YouTube](docs/screenshots/demo-video.webp)](https://www.youtube.com/watch?v=o3o-ZuchlVc)
+
+A 90-second video. [Watch it on YouTube](https://www.youtube.com/watch?v=o3o-ZuchlVc).
 
 ## The problem
 
