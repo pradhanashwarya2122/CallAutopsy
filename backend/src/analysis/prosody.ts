@@ -2,7 +2,7 @@
 // separation (who is talking), overlap evidence and vocal-delivery measurements. No model, no network call.
 import { fft, type Pcm } from './audioIO.js';
 
-export const CEP_DIM = 12;
+const CEP_DIM = 12;
 
 export interface Frames {
   hop: number; // seconds between frames

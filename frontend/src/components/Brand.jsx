@@ -23,8 +23,8 @@ export const MainNav = ({ active, className }) => (
   </nav>
 );
 
-const ART = { Bot: airway, Dashboard: brain, 'A/B': larynx, Analyze: spine, Ops: lungs };
-export const HeadArt = ({ page }) => (ART[page] ? <img className={`ca-art ${page === 'Analyze' ? 'thin' : ''}`} src={ART[page]} alt="" aria-hidden="true" /> : null);
+const ART = { Bot: airway, Simulator: brain, Compare: larynx, Accuracy: spine, Monitor: lungs };
+export const HeadArt = ({ page }) => (ART[page] ? <img className={`ca-art ${page === 'Accuracy' ? 'thin' : ''}`} src={ART[page]} alt="" aria-hidden="true" /> : null);
 
 export const Pulse = () => (
   <svg className="ca-pulse" viewBox="0 0 1200 40" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 20H90l8-9 9 9h26l7 6 12-24 13 36 9-18h70l8-9 9 9h26l7 6 12-24 13 36 9-18h70l8-9 9 9h26l7 6 12-24 13 36 9-18H1200" /></svg>

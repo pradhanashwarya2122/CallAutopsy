@@ -18,5 +18,3 @@ export function CauseOfDeathTag({ category, cause }: Props) {
     </span>
   );
 }
-
-export default CauseOfDeathTag;

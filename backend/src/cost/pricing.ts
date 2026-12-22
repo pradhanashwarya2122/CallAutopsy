@@ -1,6 +1,6 @@
 // Real, published rates as of 2026. Update if providers change them.
 
-export const PRICING = {
+const PRICING = {
   deepgram: {
     nova3_per_minute: 0.0043,
   },

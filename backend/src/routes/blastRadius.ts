@@ -6,7 +6,7 @@ export const blastRadiusRouter = Router();
 
 // Measured on 19 real demo calls through the live pipeline (backend/bench/results/regression-live.json, 30 Sep 2026). Used only
 // until a workspace has finished calls of its own, and labelled as a reference in the response.
-export const REFERENCE_COST = { n: 19, avgCallUsd: 0.00408, minCallUsd: 0.00151, maxCallUsd: 0.00674 };
+const REFERENCE_COST = { n: 19, avgCallUsd: 0.00408, minCallUsd: 0.00151, maxCallUsd: 0.00674 };
 
 const num = (v: unknown) => (v === null || v === undefined || Number.isNaN(Number(v)) ? null : Number(v));
 

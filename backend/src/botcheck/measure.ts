@@ -2,7 +2,7 @@ import { similarity } from './transcribe.js';
 import type { Issue, Side, Turn, Word } from './types.js';
 
 // Everything here is timed or counted from the recording. No model is involved, so the same call always gives the same answer.
-export const LIMITS = { splitGap: 1.2, slow: 4, verySlow: 7, overlap: 0.6, keepTalking: 1.5, repeats: 3 };
+const LIMITS = { splitGap: 1.2, slow: 4, verySlow: 7, overlap: 0.6, keepTalking: 1.5, repeats: 3 };
 
 const UNFINISHED = new Set(['the', 'a', 'an', 'and', 'but', 'or', 'to', 'of', 'for', 'with', 'my', 'your', 'i', 'by', 'from', 'at', 'in', 'on', 'so', 'because', 'if', "i'm", 'we', 'our', 'their', 'than', 'as', 'is', 'are', 'was', 'be', 'about', 'into']);
 const s1 = (n: number) => `${n.toFixed(1)}s`;

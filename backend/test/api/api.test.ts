@@ -175,10 +175,10 @@ test('SLA thresholds are stored per workspace and validated', async () => {
 });
 
 test('operator-only endpoints need the admin token, not just a workspace', async () => {
-  for (const [method, url] of [['GET', '/queue/dlq'], ['GET', '/budget'], ['POST', '/sla/test-webhook']] as const) {
+  for (const [method, url] of [['GET', '/queue/dlq'], ['GET', '/budget']] as const) {
     assert.equal((await call(method, url, { ws: A })).status, 403, `${url} with only a workspace`);
     assert.equal((await call(method, url, { ws: A, headers: { 'x-admin-token': 'wrong' } })).status, 403, `${url} with a wrong token`);
-    assert.equal((await call(method, url, { ws: A, headers: { 'x-admin-token': 'test-admin-token' } })).status, url === '/sla/test-webhook' ? 200 : 200, `${url} with the token`);
+    assert.equal((await call(method, url, { ws: A, headers: { 'x-admin-token': 'test-admin-token' } })).status, 200, `${url} with the token`);
   }
 });
 

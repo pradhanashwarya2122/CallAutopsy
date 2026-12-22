@@ -10,7 +10,7 @@ export function wsUrl(): string {
   const url = import.meta.env.VITE_WS_URL || BASE.replace(/^http/, 'ws') + '/ws';
   return `${url}${url.includes('?') ? '&' : '?'}${linkAuth()}`;
 }
-export const authHeaders = (): Record<string, string> => ({ 'X-Workspace-Id': getWorkspaceId(), ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}) });
+const authHeaders = (): Record<string, string> => ({ 'X-Workspace-Id': getWorkspaceId(), ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}) });
 
 // This browser is pointed at a workspace it can no longer open: signed out elsewhere, removed, or it now belongs to an account.
 function handleLockedOut(code: string) {
@@ -100,7 +100,6 @@ export const api = {
   generateHealing: () => j('/healing-suggestions/generate', { method: 'POST' }),
   pdfUrl: (id: string) => `${BASE}/calls/${id}/export.pdf?${linkAuth()}`,
   audioUrl: (id: string, kind: 'input' | 'tts') => `${BASE}/calls/${id}/audio/${kind}?${linkAuth()}`,
-  samples: () => j('/samples'),
   outageState: () => j('/admin/deepgram-outage'),
   setOutage: (enabled: boolean, durationSec = 60) =>
     j('/admin/deepgram-outage', { method: 'POST', body: JSON.stringify({ enabled, durationSec }) }),

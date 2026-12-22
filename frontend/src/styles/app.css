@@ -1,4 +1,4 @@
-/* apple.css: the app-wide visual layer. Import AFTER dashboard.css and premium-motion.css.
+/* app.css: the app-wide visual layer. Import AFTER simulator.css and motion.css.
    Warm paper canvas, white rounded cards, soft shadows, system font, one blood-red accent,
    sentence-case labels and quiet motion. Selectors are prefixed with .ap-root so they
    win over the older stylesheets without !important. */

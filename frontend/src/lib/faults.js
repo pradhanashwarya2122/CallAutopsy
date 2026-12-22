@@ -1,6 +1,6 @@
 // Plain-English names for the failure types, shared by every page so a
 // first-time visitor never has to decode ids like "bad_stt".
-export const FAULT_INFO = {
+const FAULT_INFO = {
   none:         { label: 'No failure',          hint: 'Run the call as it is.' },
   ok:           { label: 'Healthy',             hint: 'Nothing went wrong.' },
   bad_stt:      { label: 'Garbled audio',       hint: 'Speech-to-text hears the caller wrong.' },
@@ -28,7 +28,7 @@ export function describeConfig(cfg) {
 }
 
 // Problems found in a recording of the customer's own bot.
-export const BOT_ISSUES = {
+const BOT_ISSUES = {
   misheard: 'Misheard the caller',
   invented_answer: 'Made up an answer',
   wrong_action: 'Did the wrong thing',

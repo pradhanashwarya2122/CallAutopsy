@@ -1,6 +1,6 @@
 import { query } from '../db/client.js';
 import { llmTurn } from '../pipeline/llm.js';
-import { detectHallucination } from '../classifier/grounding.js';
+import { detectHallucination } from '../classifier/hallucinationJudge.js';
 import { ADVERSARIAL_PROMPTS } from './prompts.js';
 import { llmCost } from '../cost/pricing.js';
 import { recordSpend } from '../cost/ledger.js';

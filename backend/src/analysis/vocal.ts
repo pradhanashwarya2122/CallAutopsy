@@ -31,7 +31,7 @@ export interface SpeakerVoice {
   reason: string;
 }
 
-export const THRESHOLDS = {
+const THRESHOLDS = {
   fastWpm: 165, slowWpm: 125, // conversational speech is roughly 130-165 wpm
   wideSt: 11, narrowSt: 5,
   swingSd: 8, steadySd: 3.5,

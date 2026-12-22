@@ -4,7 +4,6 @@ import { transcribe, type SttOutcome } from './stt/index.js';
 import { llmTurn } from './llm.js';
 import { synthesize, TTS_MAX_CHARS } from './tts.js';
 import {
-  ALL_FAULTS,
   MILD_ADVERSARIAL,
   AGGRESSIVE_ADVERSARIAL,
   InjectedError,
@@ -18,7 +17,7 @@ import {
 import { classify, type StageRecord } from '../classifier/rules.js';
 import { STT_CONFIDENCE_THRESHOLD, DEEPGRAM_CONFIDENCE_THRESHOLD, sttConfidenceSignal } from '../classifier/sttQuality.js';
 import { ttsDurationMismatch } from '../classifier/ttsQuality.js';
-import { detectHallucination } from '../classifier/grounding.js';
+import { detectHallucination } from '../classifier/hallucinationJudge.js';
 import { costForStage } from '../cost/calculator.js';
 import { addSessionSpend } from '../cost/budget.js';
 import { redactDeep, redactPII } from '../redaction/piiRedactor.js';
@@ -336,4 +335,3 @@ export async function runCall(opts: RunCallOpts): Promise<{ callId: string }> {
   return { callId };
 }
 
-export { ALL_FAULTS };

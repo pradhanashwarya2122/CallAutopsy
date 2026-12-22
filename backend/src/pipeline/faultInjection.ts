@@ -90,7 +90,7 @@ export async function delay(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-export const DEFAULT_PARAMS: { [K in FaultType]: NonNullable<FaultParams[K]> } = {
+const DEFAULT_PARAMS: { [K in FaultType]: NonNullable<FaultParams[K]> } = {
   bad_stt: { corruptionPct: 100, stride: 4 },
   hallucination: { intensity: 'aggressive', temperature: 0.9 },
   tts_glitch: { truncatePct: 30, injectNulls: true },

@@ -132,7 +132,7 @@ function ResultView({ result }) {
   );
 }
 
-export default function AB() {
+export default function Compare() {
   const { serverSamples: samples, error: samplesError, reload: reloadSamples, missing: missingSamples } = useSampleLibrary();
   const [sampleId, setSampleId] = useState('');
   const [scenario, setScenario] = useState(SCENARIOS[0]);
@@ -188,7 +188,7 @@ export default function AB() {
 
   const chosen = (samples || []).find((s) => s.id === sampleId);
   return (
-    <PageChrome active="A/B" eyebrow="Compare" title="Which setup is better?" tagline="Run the same call through two setups, for example Deepgram vs Whisper or a cheap AI model vs a premium one, and get a clear verdict on speed, cost and quality.">
+    <PageChrome active="Compare" eyebrow="Compare" title="Which setup is better?" tagline="Run the same call through two setups, for example Deepgram vs Whisper or a cheap AI model vs a premium one, and get a clear verdict on speed, cost and quality.">
       <div className="pc-panel pc-section">
         <p className="pc-h">1. Call to test</p>
         {samples === null ? <p className="pc-sub">Loading demo calls…</p> : samplesError ? (

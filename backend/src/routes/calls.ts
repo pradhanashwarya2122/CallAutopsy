@@ -10,7 +10,6 @@ import { budgetGuard } from '../cost/budget.js';
 import { requireWorkspace, workspaceId, ownsCall } from '../auth/workspace.js';
 import { ALL_FAULTS, type FaultType } from '../pipeline/faultInjection.js';
 
-export { MAX_UPLOAD_BYTES, DAILY_CALL_LIMIT } from '../limits.js';
 import { MAX_UPLOAD_BYTES, dailyLimit, dailyUsage } from '../limits.js';
 import type { InputSource } from '../pipeline/orchestrator.js';
 import { redactDeep, redactPII } from '../redaction/piiRedactor.js';

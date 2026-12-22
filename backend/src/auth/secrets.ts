@@ -4,7 +4,7 @@ import { query } from '../db/client.js';
 // Signs links and encrypts stored credentials. APP_SECRET is best (a database leak alone then reveals nothing); without it one is
 // generated once and kept in the database, so the app works with no setup and survives restarts.
 let cached: Buffer | null = null;
-export async function appSecret(): Promise<Buffer> {
+async function appSecret(): Promise<Buffer> {
   if (cached) return cached;
   let raw = process.env.APP_SECRET;
   if (!raw) {

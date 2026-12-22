@@ -1,7 +1,7 @@
 import { Queue } from 'bullmq';
 import { redisConnection } from './connection.js';
 
-export const DLQ_NAME = 'call-runs-dlq';
+const DLQ_NAME = 'call-runs-dlq';
 export const dlq = new Queue(DLQ_NAME, { connection: redisConnection });
 
 export async function addToDLQ(jobName: string, data: any, error: string) {

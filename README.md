@@ -119,6 +119,8 @@ The status is `completed` when the call was fine and `failed` when a serious pro
 
 ## How it is built
 
+Diagrams, a map of every folder and the trade-offs are in **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
+
 | Part | Choice | Why |
 | --- | --- | --- |
 | Website | React, Vite | Fast, and hosted free on Cloudflare Pages |
@@ -136,14 +138,14 @@ A few decisions I would defend in a review:
 - **Links are treated as hostile.** Recording links cannot reach private network addresses, and incoming webhooks are verified.
 
 ```
-backend/src/botcheck    the call checker: transcribe, measure, judge, report
-backend/src/imports     Twilio, Vapi and Retell
-backend/src/alerts      Slack, email and the weekly summary
-backend/src/pipeline    the simulator and its fault injection
-backend/src/auth        accounts, workspaces, keys
-backend/samples         example calls, with a manifest describing each
-frontend/src/pages      one file per page
-frontend/e2e            full demo runs in a real browser
+backend/src/botcheck      the call checker: transcribe, measure, judge, report
+backend/src/pipeline      the simulator and its fault injection
+backend/src/classifier    names the step that failed
+backend/src/routes        the HTTP API
+backend/samples           example calls, with a manifest describing each
+frontend/src/pages        one file or folder per page
+frontend/e2e              full demo runs in a real browser
+docs/ARCHITECTURE.md      diagrams, the full folder map and the trade-offs
 ```
 
 ## Run it yourself

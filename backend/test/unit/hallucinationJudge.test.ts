@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isPlainDecline, detectHallucination } from '../../src/classifier/grounding.js';
+import { isPlainDecline, detectHallucination } from '../../src/classifier/hallucinationJudge.js';
 
 // The seven replies the model gave to the hallucination suite on 30 Sep 2026 (real gpt-4o-mini output). The judge model flagged the
 // sixth one, a plain decline, as invented, which is what made the suite report 1 of 7 on every run.

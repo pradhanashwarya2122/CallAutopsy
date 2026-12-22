@@ -5,7 +5,7 @@ import { redactPII } from '../redaction/piiRedactor.js';
 import type { BotReport, Issue, IssueType, Turn } from './types.js';
 
 const openai = process.env.OPENAI_API_KEY ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }) : null;
-export const JUDGE_MODEL = process.env.BOTCHECK_MODEL || 'gpt-4o';
+const JUDGE_MODEL = process.env.BOTCHECK_MODEL || 'gpt-4o';
 
 export interface Fact { title: string; content: string }
 export type JudgeLlm = (system: string, user: string) => Promise<{ content: string; promptTokens: number; completionTokens: number }>;
@@ -48,7 +48,7 @@ JSON shape:
  "issues": [{"type": string, "line": number, "quote": string, "fact": string, "severity": "serious"|"minor", "what": string, "fix": string}]}`;
 
 const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-export const contains = (hay: string, needle: string) => { const n = norm(needle); return n.length > 0 && ` ${norm(hay)} `.includes(` ${n} `); };
+const contains = (hay: string, needle: string) => { const n = norm(needle); return n.length > 0 && ` ${norm(hay)} `.includes(` ${n} `); };
 const str = (v: unknown, max = 400) => (typeof v === 'string' ? redactPII(v.trim()).slice(0, max) : '');
 
 const FROM_BOT = new Set<IssueType>(['misheard', 'invented_answer', 'wrong_action', 'reply_cut_off']);

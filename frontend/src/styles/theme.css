@@ -35,10 +35,6 @@ code, pre, .font-mono {
   font-feature-settings: 'tnum';
 }
 
-.font-serif, .serif {
-  font-family: var(--display);
-  letter-spacing: -0.02em;
-}
 
 ::selection {
   background: rgba(179, 20, 29, 0.18);

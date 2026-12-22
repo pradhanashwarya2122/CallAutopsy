@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { api, BASE, connectivity } from '../lib/api';
+import { BASE, connectivity } from '../lib/api';
 
 /*
   Small floating banner in the bottom-right (clear of the nav) that shows a plain-English backend
-  status. Never exposes the raw API URL — interviewers see a mental model
-  ("Live", "Warming up", "Backend offline"), not a hostname.
+  status. Never exposes the raw API URL — people see "Live", "Warming up" or
+  "Backend offline", not a hostname.
 */
 export default function ConnectionStatus() {
   const [tone, setTone] = useState('checking');

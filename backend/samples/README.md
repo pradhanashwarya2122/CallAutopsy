@@ -1,10 +1,10 @@
 # Bundled demo calls
 
 `manifest.json` is the single source of truth: for each call it holds the script (what the customer says),
-the voice and noise recipe used to render it, and the caption the Dashboard shows. The backend serves it from
+the voice and noise recipe used to render it, and the caption the Simulator shows. The backend serves it from
 `GET /samples`; `scripts/generate-demo-calls.mjs` renders it into the `.wav` files here.
 
-## The five interview calls (all 16 kHz mono 16-bit WAV)
+## The five core calls (all 16 kHz mono 16-bit WAV)
 
 | # | File | Length | Designed to stress |
 |---|---|---|---|
@@ -32,7 +32,7 @@ npm run generate-demo-calls -- --engine openai --only call-2-noisy-cafe.wav
 ```
 
 Edit `manifest.json` (script text, `voice`, `post` preset: `clean` | `phone` | `mumble` | `cafe`) and re-run to change a call.
-`npm run generate-samples` (espeak) and `npm run seed-samples` (OpenAI mp3) are the older generators for the quick clips.
+`npm run generate-samples` (espeak) makes the four quick clips.
 
 ## Stress-test calls (S1–S10)
 
@@ -45,8 +45,6 @@ Regenerate with `node scripts/generate-demo-calls.mjs` (needs `OPENAI_API_KEY`, 
 `--force` also rebuilds the frozen core calls). Every finished call also gets an automatic analysis (intent, entities,
 corrections, tone, difficulty, measured audio quality) stored in `calls.analysis`.
 
-Old synthetic rows in an existing database: `npm run purge-synthetic` (dry run) then `-- --yes`.
-Operator-only: set `ADMIN_TOKEN` to enable the SLA webhook test.
 
 ## Ground truth and test fixtures
 

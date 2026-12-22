@@ -1,4 +1,4 @@
-/* premium-motion.css  (import AFTER dashboard.css) */
+/* motion.css  (import AFTER simulator.css) */
 :root {
   --ease-out: cubic-bezier(.22, 1, .36, 1);
   --ease-snap: cubic-bezier(.34, 1.35, .5, 1);

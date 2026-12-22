@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import { requireAdmin } from '../auth/adminGuard.js';
 import { query } from '../db/client.js';
 import { requireWorkspace } from '../auth/workspace.js';
 import { SLA as SLA_LIMITS } from '../pipeline/orchestrator.js';
@@ -52,11 +51,4 @@ slaRouter.get('/sla/breaches', requireWorkspace, async (_req, res) => {
     [res.locals.workspaceId],
   );
   res.json({ breaches: rows });
-});
-
-// Posts to the operator's Discord channel, so it is only enabled when an admin token is configured and supplied.
-slaRouter.post('/sla/test-webhook', requireAdmin, async (_req, res) => {
-  const { notifyDiscord } = await import('../sla/discordWebhook.js');
-  const ok = await notifyDiscord('Test alert from CallAutopsy: manual SLA webhook test.');
-  res.json({ ok, note: ok ? 'sent' : 'no DISCORD_WEBHOOK_URL configured or send failed' });
 });

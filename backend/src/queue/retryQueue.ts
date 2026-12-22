@@ -3,11 +3,11 @@ import { redisConnection } from './connection.js';
 import { runCall, type RunCallOpts } from '../pipeline/orchestrator.js';
 import { addToDLQ, dlq } from './dlq.js';
 
-export const CALL_QUEUE = 'call-runs';
+const CALL_QUEUE = 'call-runs';
 
 // The queue transports audio as base64 so the job payload is JSON-safe.
 // runCall itself expects a Buffer, so we swap on the way in / out.
-export type EnqueuedCallJob = Omit<RunCallOpts, 'audio'> & { audioBase64: string };
+type EnqueuedCallJob = Omit<RunCallOpts, 'audio'> & { audioBase64: string };
 
 export const callQueue = new Queue(CALL_QUEUE, { connection: redisConnection });
 

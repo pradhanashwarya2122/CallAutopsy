@@ -1,7 +1,7 @@
 // Sends email through Resend (resend.com). Without RESEND_API_KEY and EMAIL_FROM the features that need email say so instead of
 // pretending to send.
 export const emailReady = () => !!(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
-export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 export async function sendEmail(to: string[], subject: string, text: string, button?: { label: string; url: string }): Promise<boolean> {
   if (!emailReady() || !to.length) return false;

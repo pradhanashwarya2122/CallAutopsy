@@ -46,7 +46,7 @@ export function buildSideRuns(calls: { id: string; status: string; total_cost_us
     failovers: done.filter((c) => c.stt_failover_occurred).length,
   };
 }
-export const THRESHOLDS = {
+const THRESHOLDS = {
   failureRateGap: 0.5, // a difference in failures must cover at least half of the runs
   werPoints: 0.03,
   latencyPct: 0.1,

@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-export const SAMPLES_DIR = () => path.resolve(process.cwd(), 'samples');
+const SAMPLES_DIR = () => path.resolve(process.cwd(), 'samples');
 export const AUDIO_RE = /\.(wav|mp3|ogg|webm|m4a)$/i;
 
 interface Event { who?: string; text: string }

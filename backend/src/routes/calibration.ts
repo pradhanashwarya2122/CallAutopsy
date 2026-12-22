@@ -71,7 +71,7 @@ calibrationRouter.get('/calibration', async (_req, res) => {
 
 // Builds calibration data in one click: every fault type once on each chosen demo call, plus one clean run per call.
 // One call gives a single data point per label, so up to CALIBRATION_MAX_CALLS calls can be chosen for a sturdier sample.
-export const CALIBRATION_MAX_CALLS = 3;
+const CALIBRATION_MAX_CALLS = 3;
 const running = new Set<string>();
 calibrationRouter.post('/calibration/run', async (req, res) => {
   const ws: string = res.locals.workspaceId;

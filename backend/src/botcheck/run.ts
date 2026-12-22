@@ -40,7 +40,7 @@ export async function saveReport(callId: string, ws: string, report: BotReport, 
   return rows[0] as { title: string | null } | undefined;
 }
 
-export async function processBotCall(job: Job) {
+async function processBotCall(job: Job) {
   const { rows } = await query(`UPDATE calls SET status='in_progress', updated_at=now() WHERE id=$1 AND kind='bot_call' RETURNING owner_id, sample_id, bot_options`, [job.callId]);
   const call = rows[0];
   if (!call) return; // deleted while it was waiting

@@ -4,7 +4,7 @@ import type { Request, Response } from 'express';
 // therefore also limited per network address: a sliding one-hour window of "units", where one analysis is one unit and larger
 // actions (an A/B run, a calibration run, the hallucination suite) cost what they spend. Kept in memory: it protects a single
 // instance from a script, not a fleet.
-export const MAX_UNITS_PER_IP_PER_HOUR = Number(process.env.MAX_ANALYSES_PER_IP_PER_HOUR) || 60;
+const MAX_UNITS_PER_IP_PER_HOUR = Number(process.env.MAX_ANALYSES_PER_IP_PER_HOUR) || 60;
 const WINDOW_MS = 3_600_000;
 const hits = new Map<string, { at: number; units: number }[]>();
 

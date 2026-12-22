@@ -46,7 +46,7 @@ export interface UnderstandingResult {
   duration_ms: number;
 }
 
-export const SYSTEM = `You analyze ONE customer-support phone call from a speech-to-text transcript. The transcript may contain recognition errors, filler words, restarts and speaker mix-ups. Return ONLY a JSON object.
+const SYSTEM = `You analyze ONE customer-support phone call from a speech-to-text transcript. The transcript may contain recognition errors, filler words, restarts and speaker mix-ups. Return ONLY a JSON object.
 
 Rules:
 - Use only what was actually said. Never invent order numbers, amounts, dates, causes or outcomes. Use null or [] when something was not stated.

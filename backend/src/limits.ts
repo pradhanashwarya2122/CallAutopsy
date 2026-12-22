@@ -17,7 +17,7 @@ export async function remainingQuota(workspaceId: string): Promise<number> {
 
 // Bot-call checks: longer recordings, and a larger allowance for workspaces that belong to an account (automatic imports need it).
 export const MAX_BOT_CALL_BYTES = Number(process.env.MAX_BOT_CALL_BYTES) || 25 * 1024 * 1024;
-export const ACCOUNT_DAILY_LIMIT = Number(process.env.MAX_CALLS_PER_ACCOUNT_PER_DAY) || 100;
+const ACCOUNT_DAILY_LIMIT = Number(process.env.MAX_CALLS_PER_ACCOUNT_PER_DAY) || 100;
 export const DEFAULT_RETENTION_DAYS = Number(process.env.DEFAULT_RETENTION_DAYS) || 90;
 
 export async function dailyLimit(workspaceId: string): Promise<number> {

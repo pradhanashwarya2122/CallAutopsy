@@ -30,11 +30,11 @@ export interface Diarization {
 
 // Tunables, calibrated on the bundled demo calls (bench/diarization-benchmark.ts prints the numbers behind them).
 export const MIN_PITCH_DELTA_ST = 5.5; // two voices need their typical pitches at least this many semitones apart (demo calls: single voices <= 3.8, two voices >= 7.5)
-export const MIN_DPRIME = 3.5; // ...and the groups must be tight compared with that distance
-export const MIN_SECOND_VOICE_S = 1.0; // ...and the quieter voice needs at least this much measured speech
+const MIN_DPRIME = 3.5; // ...and the groups must be tight compared with that distance
+const MIN_SECOND_VOICE_S = 1.0; // ...and the quieter voice needs at least this much measured speech
 const MIN_CHUNK_FRAMES = 30; // voiced 10 ms frames needed before a phrase counts as a reliable pitch measurement
 const PHRASE_PAUSE_S = 0.25;
-export const SWITCH_COST = 20; // Viterbi penalty (squared semitones) for changing voice between neighbouring words; 5-10 flickered on single words, 40+ smoothed real short turns away
+const SWITCH_COST = 20; // Viterbi penalty (squared semitones) for changing voice between neighbouring words; 5-10 flickered on single words, 40+ smoothed real short turns away
 const PAUSE_DISCOUNT_S = 0.35;
 const SAME_VOICE_ST = 3; // a quiet phrase within this many semitones of a known voice is that voice, not background
 const BACKGROUND_DB = 12; // words this much quieter than the median foreground word are treated as background speech
@@ -44,7 +44,7 @@ const median = (a: number[]) => { const s = [...a].sort((x, y) => x - y); return
 
 interface Phrase { first: number; last: number; start: number; end: number; frames: number; pitch: number | null; level: number | null }
 
-export function phrases(words: DiarWord[], fr: Frames): Phrase[] {
+function phrases(words: DiarWord[], fr: Frames): Phrase[] {
   const out: Phrase[] = [];
   let first = 0;
   const flush = (last: number) => {

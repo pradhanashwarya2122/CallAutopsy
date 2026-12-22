@@ -79,12 +79,6 @@ CREATE TABLE IF NOT EXISTS healing_suggestions (
 );
 CREATE INDEX IF NOT EXISTS idx_healing_generated_at ON healing_suggestions (generated_at DESC);
 
-CREATE TABLE IF NOT EXISTS sla_config (
-  id INTEGER PRIMARY KEY DEFAULT 1,
-  max_failure_rate_pct NUMERIC NOT NULL DEFAULT 5,
-  window_minutes INTEGER NOT NULL DEFAULT 60
-);
-
 CREATE TABLE IF NOT EXISTS sla_breaches (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   breached_at TIMESTAMPTZ NOT NULL DEFAULT now(),
@@ -92,18 +86,6 @@ CREATE TABLE IF NOT EXISTS sla_breaches (
   notified BOOLEAN DEFAULT FALSE
 );
 CREATE INDEX IF NOT EXISTS idx_sla_breaches_breached_at ON sla_breaches (breached_at DESC);
-
-CREATE TABLE IF NOT EXISTS user_presets (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  name TEXT NOT NULL,
-  fault_type TEXT,
-  fault_params JSONB,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-
-INSERT INTO sla_config (id, max_failure_rate_pct, window_minutes)
-VALUES (1, 5, 60)
-ON CONFLICT (id) DO NOTHING;
 
 -- Per-user data isolation: every user-created call is stamped with the browser's workspace id.
 -- NULL owner = system-generated (chaos / A-B / seeded demo).
